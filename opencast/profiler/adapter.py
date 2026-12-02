@@ -1,0 +1,134 @@
+"""Universal ModelAdapter for architecture-agnostic topology detection & hook mapping.
+
+Supports:
+  - Pre-Norm Dense & MoE (Llama, Mistral, Qwen2.5/3, DeepSeek)
+  - Post-Norm & Dual-Norm (Gemma-2/3/4, OLMo-2/3) including 1+w vs w RMSNorm gain conventions
+  - Linear-Attention Hybrids (Qwen3.5/3.8 Gated DeltaNet)
+  - Hyper-Connections (HY4-Flash hc=4, mHC)
+  - Multimodal VLMs (automatically protects vision encoder & embedding/output layers)
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass
+class LayerHookSpec:
+    layer_idx: int
+    attn_out_proj: str | None = None
+    mlp_down_proj: str | None = None
+    post_attn_norm: str | None = None
+    post_mlp_norm: str | None = None
+    is_linear_attn: bool = False
+    is_moe: bool = False
+    moe_router: str | None = None
+
+
+@dataclass
+class ModelTopology:
+    arch_family: str
+    norm_style: str  # "pre_norm" | "post_norm_1pw" | "post_norm_w"
+    num_layers: int
+    hidden_size: int
+    hc_streams: int = 1
+    is_moe: bool = False
+    is_hybrid_linear_attn: bool = False
+    is_multimodal: bool = False
+    layers: list[LayerHookSpec] = field(default_factory=list)
+    protected_modules: list[str] = field(default_factory=list)
+
+
+def detect_norm_style(model_type: str, module_names: set[str]) -> str:
+    """Detect whether output projections pass through a Post-Norm RMSNorm and its gain formula."""
+    mt = (model_type or "").lower()
+    has_post_ff = any("post_feedforward_layernorm" in n for n in module_names)
+    has_post_attn = any("post_attention_layernorm" in n for n in module_names)
+
+    # Gemma-4 and OLMo-2/3 use direct `w` gain in Post-Norm; Gemma-2/3 use `1 + w`.
+    if "gemma4" in mt or "olmo2" in mt or "olmo3" in mt:
+        return "post_norm_w"
+    if "gemma2" in mt or "gemma3" in mt:
+        return "post_norm_1pw"
+    if has_post_ff and has_post_attn:
+        return "post_norm_w"
+    return "pre_norm"
+
+
+def inspect_hf_model(model: Any) -> ModelTopology:
+    """Introspect a loaded HuggingFace/PyTorch model without hardcoded model lists."""
+    cfg = getattr(model, "config", None)
+    text_cfg = getattr(cfg, "text_config", cfg)
+    model_type = str(getattr(text_cfg, "model_type", getattr(cfg, "model_type", "unknown")))
+    num_layers = int(getattr(text_cfg, "num_hidden_layers", 0))
+    hidden_size = int(getattr(text_cfg, "hidden_size", 0))
+    hc_streams = int(getattr(text_cfg, "hc_count", getattr(text_cfg, "hyper_connections", 1)) or 1)
+
+    module_names = {name for name, _ in model.named_modules()}
+    norm_style = detect_norm_style(model_type, module_names)
+
+    # Locate decoder layer prefix (supports language_model.model.layers for VLMs like Gemma-4)
+    layer_prefix = None
+    for cand in ("model.layers", "language_model.model.layers", "transformer.h", "layers"):
+        if any(n.startswith(f"{cand}.0") for n in module_names):
+            layer_prefix = cand
+            break
+
+    is_multimodal = any(
+        k in n for n in module_names for k in ("vision_tower", "vision_model", "visual", "mm_projector")
+    )
+
+    layers: list[LayerHookSpec] = []
+    any_moe = False
+    any_linear = False
+    if layer_prefix and num_layers > 0:
+        for i in range(num_layers):
+            p = f"{layer_prefix}.{i}"
+            spec = LayerHookSpec(layer_idx=i)
+            if f"{p}.self_attn.o_proj" in module_names:
+                spec.attn_out_proj = f"{p}.self_attn.o_proj"
+            elif f"{p}.linear_attn.out_proj" in module_names:
+                spec.attn_out_proj = f"{p}.linear_attn.out_proj"
+                spec.is_linear_attn = True
+                any_linear = True
+            if f"{p}.mlp.down_proj" in module_names:
+                spec.mlp_down_proj = f"{p}.mlp.down_proj"
+            if f"{p}.post_attention_layernorm" in module_names:
+                spec.post_attn_norm = f"{p}.post_attention_layernorm"
+            if f"{p}.post_feedforward_layernorm" in module_names:
+                spec.post_mlp_norm = f"{p}.post_feedforward_layernorm"
+            for r_cand in (f"{p}.mlp.gate", f"{p}.block_sparse_moe.gate", f"{p}.moe.gate"):
+                if r_cand in module_names:
+                    spec.is_moe = True
+                    spec.moe_router = r_cand
+                    any_moe = True
+                    break
+            layers.append(spec)
+
+    protected = [
+        n for n in module_names
+        if any(k in n for k in ("embed_tokens", "lm_head", "vision_tower", "vision_model", "mm_projector"))
+    ]
+
+    return ModelTopology(
+        arch_family=model_type,
+        norm_style=norm_style,
+        num_layers=num_layers,
+        hidden_size=hidden_size,
+        hc_streams=hc_streams,
+        is_moe=any_moe,
+        is_hybrid_linear_attn=any_linear,
+        is_multimodal=is_multimodal,
+        layers=layers,
+        protected_modules=sorted(protected)[:32],
+    )
+
+
+def extract_effective_gamma(norm_weight: Any, norm_style: str):
+    """Return effective RMSNorm gain vector gamma according to model convention."""
+    import numpy as np
+
+    w = norm_weight.detach().float().cpu().numpy() if hasattr(norm_weight, "detach") else np.asarray(norm_weight, dtype=np.float64)
+    if norm_style == "post_norm_1pw":
+        return 1.0 + w
+    return w

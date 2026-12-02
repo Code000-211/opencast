@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opencast"
+version = "0.1.0"
+description = "OpenCAST (CAST v4): Universal Dual-Path LLM Activation Steering & Weight Compilation Framework"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+torch = ["torch>=2.2"]
+hf = ["torch>=2.2", "transformers>=4.46", "accelerate>=0.34", "safetensors>=0.4"]
+optuna = ["optuna>=3.6"]
+dev = ["pytest>=8.0", "torch>=2.2"]
+
+[project.scripts]
+opencast = "opencast.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["opencast*"]
