@@ -1,0 +1,15 @@
+{
+  "schema": "opencast.value_head.v1",
+  "probe_layer": 33,
+  "d_pca": 16,
+  "hidden_dim": 32,
+  "metrics": {
+    "val_auroc": 1.0,
+    "val_accuracy": 0.9167,
+    "val_prune_precision": 0.9091,
+    "val_prune_recall": 1.0,
+    "n_train": 36,
+    "n_val": 12
+  },
+  "content_sha256": "123512698281e10df7375dfdfa97b594ce178ab80a98dac6507dc6424ec2b651"
+}

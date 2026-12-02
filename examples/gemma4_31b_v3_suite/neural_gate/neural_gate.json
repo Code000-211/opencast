@@ -1,0 +1,25 @@
+{
+  "schema": "opencast.neural_gate.v1",
+  "route_names": [
+    "anti_overthink",
+    "code_rigor",
+    "anti_slop"
+  ],
+  "router_layer": 27,
+  "d_pca": 32,
+  "hidden_dim_mlp": 48,
+  "threshold": 0.45,
+  "metrics": {
+    "val_macro_f1": 0.8506,
+    "val_exact_match": 0.7679,
+    "val_per_route_f1": {
+      "anti_overthink": 0.9667,
+      "code_rigor": 0.8444,
+      "anti_slop": 0.7407
+    },
+    "val_bypass_specificity": 0.9231,
+    "train_loss_final": 0.3786,
+    "n_train": 224,
+    "n_val": 56
+  }
+}

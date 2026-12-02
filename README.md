@@ -1,6 +1,12 @@
-# OpenCAST (CAST v4) v0.2
+# OpenCAST (CAST v4) v0.3
 
-Universal Runtime Activation Steering & Multi-Route CAST Framework for quantized and full-precision LLMs (`.rad`, GGUF, FP8, EXL3, PyTorch/HF, MLX, vLLM, SGLang, `llama.cpp`) — zero weight modification, zero re-quantization.
+Universal Runtime Activation Steering, Neural Multi-View Routing, Quantized Gradient/MeZO Optimization & Value-Head Control for any LLM (`.rad`, GGUF, FP8, EXL3, PyTorch/HF, MLX, vLLM, SGLang, `llama.cpp`) — zero weight modification, zero re-quantization.
+
+## New in v0.3
+- **Neural Multi-View Router (`router/neural_gate.py`, `router/dataset.py`):** Frozen PCA-32 bottleneck + 3-view context pooling (`z_last`, `z_recent`, `z_salient` 1-head attention pool) + Multi-Label Sigmoid-MLP + energy-capped Löwdin blending + Hybrid Mid-Decode EMA Re-Gating (`K=24..32` + `</think>` / code-fence triggers).
+- **Dual-Backend `optimize-grad` (`optimize/grad_opt.py`):** Optimizes only the ~170 KB steering vectors on 100% frozen weights via **Autograd** (BF16 + 4-bit/8-bit HF / QLoRA-style) OR backprop-free **Subspace MeZO/SPSA** (EXL3 / `.rad` / GGUF / API).
+- **Dual-Use Hidden-State Value-MLP (`optimize/value_head.py`):** Predicts `V(h_t) in [0, 1]` mid-`<think>` for dynamic `N=1` EMA steering modulation and `N>1` Shared-KV TTC / Mini-MCTS early branch pruning (portable `.npz` + `.cast4` GGUF export).
+- **Live-Verified Gemma 4 31B EXL3 v0.3 Suite:** [`examples/gemma4_31b_v3_suite/`](examples/gemma4_31b_v3_suite/README.md) — Neural Router **Macro-F1 0.851** (`anti_overthink` **96.7%**), Value-MLP **AUROC 1.000** (`100%` early-prune recall), and Subspace MeZO on frozen EXL3 **Loss `0.623 → 0.090` (-85.5%, `4/4` Hard Math, `-30.1%` tokens)**.
 
 ## Core Capabilities
 - **Architecture-Agnostic Topology & VLM Hardening (`adapter.py`):** Auto-detects `num_layers`, `layer_prefix`, `norm_style` (`pre_norm`, `post_norm_w`, `post_norm_1pw`), MoE routers, Mamba/DeltaNet hybrid layers, and VLM vision towers (`AutoModelForImageTextToText` fallback + safe `get_input_embeddings()` device routing).

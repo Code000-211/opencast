@@ -1,0 +1,16 @@
+{
+  "mode": "add",
+  "scale": 9.9542,
+  "layer_range": [
+    25,
+    32
+  ],
+  "opencast_mezo_opt": {
+    "init_loss": 0.6226,
+    "best_loss": 0.0903,
+    "math_ok": "4/4",
+    "math_tok": 4098,
+    "ctrl_ok": "2/2"
+  },
+  "content_sha256": "3fe415bb9e879a531c4b390a88304e40632fcd975b48983b353727e928b19215"
+}
