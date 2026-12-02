@@ -1,0 +1,38 @@
+preset = "code-rigor"
+
+[model]
+repo_or_path = ""
+dtype = "bfloat16"
+load_in_4bit = false
+
+[steering]
+mode = "geodesic_cosine_clamp"
+target_cos = 0.35
+dtheta_max = 0.25
+centered_ablation = true
+winsorize_q = 0.995
+multi_attr_ortho = true
+
+[offline_bake]
+enabled = true
+gamma_mpoa = true
+lam = 0.8
+delta_ratio = 0.1
+preserve_row_norms = true
+lora_rank = 16
+
+[optimize]
+trials = 40
+kl_max = 0.04
+control_tol = 0.005
+loo_pruning = true
+seeds = [42, 1337]
+
+[runtime]
+think_exit_enabled = true
+min_think_tokens = 2048
+reserve_output_tokens = 2560
+ramp_tokens = 256
+bias_start = 2.0
+bias_max = 15.0
+ttc_cast_routes = ["deep_reasoning", "ml_research_ideation", "code_tech"]
