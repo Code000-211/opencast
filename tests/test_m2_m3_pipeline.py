@@ -30,8 +30,8 @@ def test_presets_load_cleanly():
     presets = Path(__file__).parent.parent / "opencast" / "presets"
     g4 = load_cast_toml(presets / "gemma4_31b.toml")
     assert g4.preset == "gemma4-31b"
+    assert g4.model.repo_or_path == "keptn/gemma4-31b-exl3"
     assert g4.steering.mode == "geodesic_cosine_clamp"
-    assert g4.offline_bake.gamma_mpoa is True
     assert g4.runtime.think_exit_enabled is True
     assert "deep_reasoning" in g4.runtime.ttc_cast_routes
 

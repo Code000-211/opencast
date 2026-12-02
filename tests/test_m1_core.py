@@ -12,11 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from opencast.core.geodesic import geodesic_cosine_clamp_np
-from opencast.core.ablation import (
-    centered_ablation_direction,
-    gamma_mpoa_weight_update,
-    export_lowrank_delta,
-)
+from opencast.core.ablation import centered_ablation_direction
 from opencast.profiler.fisher import profile_layers
 from opencast.profiler.adapter import detect_norm_style
 from opencast.security.guard import audit_cast_gguf
@@ -67,32 +63,6 @@ def test_centered_ablation_removes_common_mode():
     u_ca, mu_neg = centered_ablation_direction(pos, neg)
     assert abs(float(np.dot(u_ca, mu_neg))) < 1e-12
     assert float(np.dot(u_ca, signal)) > 0.90
-
-
-def test_gamma_mpoa_eliminates_post_norm_leak_and_preserves_norms():
-    rng = np.random.default_rng(123)
-    d_out, d_in = 256, 128
-    W = rng.normal(size=(d_out, d_in))
-    r = rng.normal(size=(d_out,))
-    r /= np.linalg.norm(r)
-    # Heavy-tailed Post-Norm gain vector (Gemma-4 / OLMo style)
-    gamma = np.exp(rng.normal(0.0, 1.2, size=(d_out,)))
-    b = gamma * r
-
-    # Naive orthogonalization against r leaks heavily through gamma
-    W_naive = W - np.outer(r, r @ W)
-    naive_leak = float(np.linalg.norm(b @ W_naive) / np.linalg.norm(b @ W))
-    assert naive_leak > 0.30
-
-    # gamma-MPOA eliminates leak to machine precision AND preserves column norms
-    W_gmpoa = gamma_mpoa_weight_update(W, r, gamma=gamma, lam=1.0, preserve_row_norms=True)
-    gmpoa_leak = float(np.linalg.norm(b @ W_gmpoa) / np.linalg.norm(b @ W))
-    assert gmpoa_leak < 1e-12
-    assert np.allclose(np.linalg.norm(W_gmpoa, axis=0), np.linalg.norm(W, axis=0), rtol=1e-10)
-
-    # Low-rank LoRA compression roundtrip
-    B, A = export_lowrank_delta(W, W_gmpoa, max_rank=16)
-    assert B.shape[0] == d_out and A.shape[1] == d_in
 
 
 def test_profiler_fisher_outlier_and_cliff():

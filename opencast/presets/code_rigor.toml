@@ -3,7 +3,6 @@ preset = "code-rigor"
 [model]
 repo_or_path = ""
 dtype = "bfloat16"
-load_in_4bit = false
 
 [steering]
 mode = "geodesic_cosine_clamp"
@@ -12,14 +11,6 @@ dtheta_max = 0.25
 centered_ablation = true
 winsorize_q = 0.995
 multi_attr_ortho = true
-
-[offline_bake]
-enabled = true
-gamma_mpoa = true
-lam = 0.8
-delta_ratio = 0.1
-preserve_row_norms = true
-lora_rank = 16
 
 [optimize]
 trials = 40

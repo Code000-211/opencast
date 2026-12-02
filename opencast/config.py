@@ -25,16 +25,6 @@ class SteeringConfig:
 
 
 @dataclass
-class OfflineBakeConfig:
-    enabled: bool = True
-    gamma_mpoa: bool = True
-    lam: float = 1.0
-    delta_ratio: float = 0.1
-    preserve_row_norms: bool = True
-    lora_rank: int = 16
-
-
-@dataclass
 class OptimizeConfig:
     trials: int = 40
     kl_max: float = 0.05
@@ -61,7 +51,6 @@ class CastProjectConfig:
     preset: str = "custom"
     model: ModelConfig = field(default_factory=ModelConfig)
     steering: SteeringConfig = field(default_factory=SteeringConfig)
-    offline_bake: OfflineBakeConfig = field(default_factory=OfflineBakeConfig)
     optimize: OptimizeConfig = field(default_factory=OptimizeConfig)
     runtime: RuntimeConfig = field(default_factory=RuntimeConfig)
 
@@ -88,16 +77,6 @@ def load_cast_toml(path: str | Path) -> CastProjectConfig:
             centered_ablation=bool(s.get("centered_ablation", True)),
             winsorize_q=float(s.get("winsorize_q", 0.995)),
             multi_attr_ortho=bool(s.get("multi_attr_ortho", True)),
-        )
-    if "offline_bake" in raw:
-        o = raw["offline_bake"]
-        cfg.offline_bake = OfflineBakeConfig(
-            enabled=bool(o.get("enabled", True)),
-            gamma_mpoa=bool(o.get("gamma_mpoa", True)),
-            lam=float(o.get("lam", 1.0)),
-            delta_ratio=float(o.get("delta_ratio", 0.1)),
-            preserve_row_norms=bool(o.get("preserve_row_norms", True)),
-            lora_rank=int(o.get("lora_rank", 16)),
         )
     if "optimize" in raw:
         op = raw["optimize"]
