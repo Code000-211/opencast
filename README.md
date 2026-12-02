@@ -1,6 +1,13 @@
-# OpenCAST (CAST v4) v0.3
+# OpenCAST (CAST v4) v0.4
 
-Universal Runtime Activation Steering, Neural Multi-View Routing, Quantized Gradient/MeZO Optimization & Value-Head Control for any LLM (`.rad`, GGUF, FP8, EXL3, PyTorch/HF, MLX, vLLM, SGLang, `llama.cpp`) — zero weight modification, zero re-quantization.
+Universal Runtime Activation Steering, Neural Multi-View Routing, Quantized Gradient/MeZO Optimization, Closed-Loop ML Control & Meta-Calibration for any LLM (`.rad`, GGUF, FP8, EXL3, PyTorch/HF, MLX, vLLM, SGLang, `llama.cpp`) — zero weight modification, zero re-quantization.
+
+## New in v0.4 (Closed-Loop ML Stack)
+- **Closed-Loop Bandit / GRPO-lite (`optimize/bandit_gate.py`):** Optimizes `NeuralGateModel` directly from scalar outcome rewards (unit tests, exact math, token efficiency) without manual multi-label annotations.
+- **Unsupervised Top-K Sparse Concept Discovery (`extract/discovery.py`):** Discovers discriminative latent failure/success concepts directly from verified `X_good` vs `X_bad` rollouts and exports them as `.cast4` GGUFs.
+- **Continual Self-Improvement Loop (`optimize/continual.py`):** Persistent `TraceBuffer` + regression-guarded `run_continual_refit` (blocks promotion if validation AUROC regresses).
+- **Learned TTC Pruner & Zero-Dependency C++17 Value-Head Header (`runtime/ttc_pruner.py`, `export/value_head_cpp.h`):** Mid-`<think>` early branch pruning / Mini-MCTS slot reallocation with `< 1e-5` bit-verified C++/Python parity for Radiance Shared-KV TTC.
+- **Cross-Model Meta-Calibration (`optimize/meta_calibrator.py`):** Pre-seeded with verified Gemma 4 31B EXL3 & HY4-Flash runs to predict zero-shot `(alpha_rel, scale, window_width, router_layer)` for unseen LLMs from cheap prefill stats.
 
 ## New in v0.3
 - **Neural Multi-View Router (`router/neural_gate.py`, `router/dataset.py`):** Frozen PCA-32 bottleneck + 3-view context pooling (`z_last`, `z_recent`, `z_salient` 1-head attention pool) + Multi-Label Sigmoid-MLP + energy-capped Löwdin blending + Hybrid Mid-Decode EMA Re-Gating (`K=24..32` + `</think>` / code-fence triggers).
