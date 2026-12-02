@@ -161,3 +161,57 @@ def test_v4_5_cross_model_meta_calibrator(tmp_path: Path):
     db_p = meta.save(tmp_path / "meta_db.json")
     loaded = CrossModelMetaCalibrator.load(db_p)
     assert len(loaded.observations) == len(meta.observations)
+
+
+def test_v4_6_lgbm_hybrid_value_head_and_cpp_tree_parity(tmp_path: Path):
+    from opencast.optimize.lgbm_value_head import (
+        LightGBMValueHead,
+        compute_text_telemetry,
+        train_lgbm_value_head,
+    )
+
+    rng = np.random.default_rng(77)
+    D = 32
+    sig = rng.standard_normal(D); sig /= np.linalg.norm(sig)
+    X_pos = sig[None, :] * 3.0 + rng.standard_normal((24, D)) * 0.5
+    X_neg = -sig[None, :] * 3.0 + rng.standard_normal((24, D)) * 0.5
+    X = np.concatenate([X_pos, X_neg], axis=0)
+    T_pos = np.stack([compute_text_telemetry("Compute 2^4 * 3^3 cleanly. \\boxed{42}", X_pos[i], 120) for i in range(24)])
+    T_neg = np.stack([compute_text_telemetry("wait let me recheck " * 15, X_neg[i], 900) for i in range(24)])
+    T = np.concatenate([T_pos, T_neg], axis=0)
+    y = np.array([1.0] * 24 + [0.0] * 24)
+
+    vh = train_lgbm_value_head(X, T, y, probe_layer=33, d_pca=8, n_trees=16, max_depth=3, seed=42)
+    assert vh.metrics is not None and vh.metrics.val_auroc >= 0.95
+
+    vh.save(tmp_path)
+    loaded = LightGBMValueHead.load(tmp_path)
+    hdr = tmp_path / "value_gbdt.h"
+    assert hdr.exists()
+
+    test_h = (sig * 2.0 + rng.standard_normal(D) * 0.2).astype(np.float32)
+    test_t = compute_text_telemetry("Clean derivation step.", test_h, 150).astype(np.float32)
+    py_score = loaded.predict(test_h, test_t)
+
+    def _cpp_arr(a: np.ndarray) -> str:
+        return ", ".join(f"{float(x):.8f}f" for x in a.ravel())
+
+    cpp_src = tmp_path / "test_gbdt.cpp"
+    cpp_src.write_text(f"""
+#include <cstdio>
+#include "{hdr}"
+int main() {{
+    float pca_mean[{D}] = {{{_cpp_arr(loaded.pca_mean)}}};
+    float pca_proj[{D * loaded.d_pca}] = {{{_cpp_arr(loaded.pca_proj)}}};
+    float h[{D}] = {{{_cpp_arr(test_h)}}};
+    float tel[5] = {{{_cpp_arr(test_t)}}};
+    printf("%.7f\\n", opencast_gbdt::predict_value_gbdt(h, tel, pca_mean, pca_proj));
+    return 0;
+}}
+""")
+    bin_p = tmp_path / "test_gbdt"
+    c_res = subprocess.run(["g++", "-std=c++17", "-O2", str(cpp_src), "-o", str(bin_p)], capture_output=True, text=True)
+    assert c_res.returncode == 0, f"C++ GBDT compile failed: {c_res.stderr}"
+    r_res = subprocess.run([str(bin_p)], capture_output=True, text=True, check=True)
+    cpp_score = float(r_res.stdout.strip())
+    assert abs(cpp_score - py_score) < 1e-5, f"C++ GBDT mismatch: {cpp_score} vs {py_score}"
