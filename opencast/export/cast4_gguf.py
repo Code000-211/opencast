@@ -59,8 +59,8 @@ def write_cast4_gguf(
     content_sha = h.hexdigest()
 
     kvs: list[bytes] = [
-        _pack_kv_str("general.type", "controlvector"),
-        _pack_kv_str("general.architecture", arch),
+        _pack_kv_str("general.architecture", "controlvector"),
+        _pack_kv_str("controlvector.model_hint", arch),
         _pack_kv_u32("general.alignment", alignment),
         _pack_kv_str("cast.format_version", "cast4"),
         _pack_kv_str("cast.content_sha256", content_sha),
