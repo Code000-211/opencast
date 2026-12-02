@@ -1,0 +1,22 @@
+{
+  "mode": "add",
+  "scale": 8.4187,
+  "layer_range": [
+    24,
+    31
+  ],
+  "opencast_universal": {
+    "recipe": "anti_slop",
+    "arch": "gemma4",
+    "alpha_rel": 0.028,
+    "weighting": "uniform",
+    "router_layer": 28,
+    "inject_range": [
+      24,
+      31
+    ],
+    "band_avg_paired_snr": 0.6278,
+    "band_median_h_norm": 300.67
+  },
+  "content_sha256": "9a744550e19e3fc020f72eec9476321405e167830eca677ee83a23a8278f6d7f"
+}

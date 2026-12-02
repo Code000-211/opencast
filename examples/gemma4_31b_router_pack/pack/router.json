@@ -1,0 +1,48 @@
+{
+  "schema": "opencast.router_pack.v1",
+  "arch": "gemma4",
+  "base_model": "keptn/gemma4-31b-exl3",
+  "router_layer": 32,
+  "route_names": [
+    "code_tech",
+    "deep_reasoning",
+    "general_qa",
+    "prose"
+  ],
+  "min_margin": 0.05,
+  "fallback_route": "general_qa",
+  "loo_accuracy": 1.0,
+  "per_route_loo": {
+    "code_tech": 1.0,
+    "deep_reasoning": 1.0,
+    "general_qa": 1.0,
+    "prose": 1.0
+  },
+  "router_weights_file": "router_weights.npz",
+  "router_weights_sha256": "640e31e3cff2b3cadaf8a184ce60ed401dae68c4fff5c009988969681f08f469",
+  "routes": {
+    "code_tech": {
+      "action": "steer",
+      "gguf": "vectors/code_tech.gguf",
+      "sidecar": "vectors/code_tech.json",
+      "sha256": "c7fd6a550cf64a2c50e9582676a78e66977b25829e50956c10bfd1155fa352f5"
+    },
+    "deep_reasoning": {
+      "action": "steer",
+      "gguf": "vectors/deep_reasoning.gguf",
+      "sidecar": "vectors/deep_reasoning.json",
+      "sha256": "0c919bec5d7143d2a79d9d97c3c3ae01e4e51021dbc07e5df2754424b20ed36c"
+    },
+    "general_qa": {
+      "action": "bypass",
+      "gguf": null,
+      "sha256": null
+    },
+    "prose": {
+      "action": "steer",
+      "gguf": "vectors/prose.gguf",
+      "sidecar": "vectors/prose.json",
+      "sha256": "6b6ed018613bba96a3b0b2370cc5b87b729f33f85a058ae2134ed4a19f85df16"
+    }
+  }
+}

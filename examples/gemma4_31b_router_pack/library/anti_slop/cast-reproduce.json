@@ -1,0 +1,26 @@
+{
+  "artifacts": {
+    "cast4_gguf_sha256": "9a744550e19e3fc020f72eec9476321405e167830eca677ee83a23a8278f6d7f"
+  },
+  "base_model": "keptn/gemma4-31b-exl3",
+  "base_model_sha256": "",
+  "pruning": {
+    "kept": [
+      "anti_slop"
+    ],
+    "pruned": []
+  },
+  "schema": "opencast.reproduce.v1",
+  "seeds": [
+    42
+  ],
+  "topology": {
+    "arch_family": "gemma4",
+    "inject_range": [
+      24,
+      31
+    ],
+    "norm_style": "post_norm_w",
+    "router_layer": 28
+  }
+}
