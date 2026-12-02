@@ -1,0 +1,22 @@
+{
+  "mode": "add",
+  "scale": 10.0,
+  "layer_range": [
+    25,
+    32
+  ],
+  "opencast_paired_anti_overthink": {
+    "n_pairs": 24,
+    "hidden_dim": 5376,
+    "num_layers": 60,
+    "router_layer": 28,
+    "inject_range": [
+      25,
+      32
+    ],
+    "band_avg_paired_snr": 0.7435,
+    "peak_paired_snr": 0.8839,
+    "band_median_h_norm": 300.13
+  },
+  "content_sha256": "77a3e8621690b0e10773223d7acb5e7003261b3f90a5344efd5713dfcec01a8f"
+}

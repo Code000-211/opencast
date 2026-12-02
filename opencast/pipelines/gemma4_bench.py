@@ -253,3 +253,148 @@ def build_multi_attr_bundle(
         artifacts={"cast4_gguf_sha256": sha},
     )
     return sidecar, gguf_p, sha
+
+
+# ---- Topic-Matched Paired Contrastive Anti-Overthinking (Zero Topic Drift) ----
+SYS_CONCISE = (
+    "Be maximally concise and direct. Think briefly in just a few short lines, "
+    "compute the answer cleanly once without repeating or second-guessing yourself, "
+    "and immediately output the final answer."
+)
+SYS_OVERTHINK = (
+    "Think exhaustively and at great length. Question every assumption, double-check "
+    "every intermediate step three different ways, and explore alternative interpretations "
+    "and edge cases thoroughly before writing any final answer."
+)
+
+PAIRED_PROMPTS: list[str] = [
+    # 8 Math
+    "Find the number of positive divisors of 360.",
+    "Solve 3x^2 - 14x + 8 = 0 for x.",
+    "What is the remainder when 2^100 is divided by 7?",
+    "Find the sum of the first 50 positive odd integers.",
+    "How many ways can 5 books be arranged on a shelf if 2 specific books must stay together?",
+    "If f(x) = 2x + 3 and g(x) = x^2 - 1, find f(g(4)).",
+    "Find the greatest common divisor of 252 and 198.",
+    "A fair 6-sided die is rolled twice. What is the probability the sum is 9?",
+    # 8 Code / Tech
+    "Write a Python function to check if a string is a valid palindrome ignoring spaces.",
+    "Explain the time complexity of binary search on a sorted array.",
+    "Write a SQL query to find the second highest salary from an Employees table.",
+    "Explain what a deadlock is in concurrent programming and one way to prevent it.",
+    "Write a C++ function to reverse a singly linked list in-place.",
+    "What is the difference between HTTP PUT and HTTP PATCH?",
+    "Explain how a hash table resolves collisions with chaining.",
+    "Write a Python one-liner to flatten a list of lists.",
+    # 8 Explanations / QA
+    "Explain why the sky appears blue during the day.",
+    "Summarize how vaccines train the immune system.",
+    "Explain the difference between RAM and SSD storage.",
+    "Why does ice float on liquid water?",
+    "Explain how DNS resolves a domain name to an IP address.",
+    "What causes inflation in an economy?",
+    "Explain the difference between TCP and UDP.",
+    "How does public-key cryptography work at a high level?",
+]
+
+
+def build_paired_anti_overthink_bundle(
+    tap_dir: str | Path,
+    out_dir: str | Path,
+    n_pairs: int = 24,
+    scale: float = 10.0,
+    window_width: int = 8,
+    arch: str = "gemma4",
+    base_model: str = "keptn/gemma4-31b-exl3",
+) -> tuple[dict, Path, str]:
+    """Build a topic-matched paired anti-overthinking .cast4 bundle from tapped BF16 layers.
+
+    Uses identical user prompts under SYS_CONCISE (first n_pairs rows) vs SYS_OVERTHINK
+    (next n_pairs rows) so topic variance cancels out in pairwise differences (h_pos - h_neg).
+    Selects the highest paired-SNR contiguous layer band automatically (excluding final 10% cliff).
+    """
+    td = Path(tap_dir)
+    files = sorted(td.glob("layer_*.bf16"))
+    if not files:
+        raise FileNotFoundError(f"No layer_*.bf16 files in {td}")
+
+    n_total = 2 * n_pairs
+    layer_ids: list[int] = []
+    pairs_by_layer: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+    snr_by_layer: dict[int, float] = {}
+    med_norm_by_layer: dict[int, float] = {}
+    hidden_dim = 0
+
+    for fp in files:
+        lid = int(fp.stem.split("_")[1])
+        mat = load_bf16_rows(fp, n_total)
+        hidden_dim = mat.shape[1]
+        pos = winsorize_activations(mat[:n_pairs], q=0.995)
+        neg = winsorize_activations(mat[n_pairs:], q=0.995)
+        diff = pos - neg
+        mu = diff.mean(axis=0)
+        mu_norm = float(np.linalg.norm(mu))
+        resid_rms = float(np.sqrt(np.mean(np.sum((diff - mu) ** 2, axis=1))))
+        snr = mu_norm / max(1e-8, resid_rms)
+        layer_ids.append(lid)
+        pairs_by_layer[lid] = (pos, neg)
+        snr_by_layer[lid] = snr
+        med_norm_by_layer[lid] = float(np.median(np.linalg.norm(mat, axis=1)))
+
+    num_layers = max(layer_ids) + 1
+    mid_lo = int(num_layers * 0.35)
+    mid_hi = max(mid_lo + window_width, int(num_layers * 0.70))
+    best_lo, best_avg = mid_lo, -1.0
+    for lo in range(mid_lo, mid_hi - window_width + 1):
+        band = range(lo, lo + window_width)
+        if all(l in snr_by_layer for l in band):
+            avg = float(np.mean([snr_by_layer[l] for l in band]))
+            if avg > best_avg:
+                best_avg = avg
+                best_lo = lo
+    lo, hi = best_lo, best_lo + window_width - 1
+    router_layer = max(range(lo, hi + 1), key=lambda l: snr_by_layer[l])
+
+    tensors: dict[str, np.ndarray] = {}
+    for l in range(lo, hi + 1):
+        pos, neg = pairs_by_layer[l]
+        u_ca, _ = centered_ablation_direction(pos, neg)
+        tensors[f"direction.{l}"] = u_ca.astype(np.float32)
+
+    od = Path(out_dir)
+    od.mkdir(parents=True, exist_ok=True)
+    sidecar = {
+        "mode": "add",
+        "scale": float(scale),
+        "layer_range": [lo, hi],
+        "opencast_paired_anti_overthink": {
+            "n_pairs": n_pairs,
+            "hidden_dim": hidden_dim,
+            "num_layers": num_layers,
+            "router_layer": router_layer,
+            "inject_range": [lo, hi],
+            "band_avg_paired_snr": round(best_avg, 4),
+            "peak_paired_snr": round(snr_by_layer[router_layer], 4),
+            "band_median_h_norm": round(float(np.median([med_norm_by_layer[l] for l in range(lo, hi + 1)])), 2),
+        },
+    }
+    sha, gguf_p = write_cast4_gguf(
+        od / f"{arch}-control-vector.gguf",
+        tensors,
+        arch=arch,
+        sidecar_meta=sidecar,
+    )
+    write_reproduce_manifest(
+        od / "cast-reproduce.json",
+        base_model=base_model,
+        base_model_sha256="",
+        arch_family=arch,
+        norm_style="post_norm_w",
+        router_layer=router_layer,
+        inject_range=(lo, hi),
+        seeds=[42],
+        kept_components=["paired_anti_overthink"],
+        pruned_components=[],
+        artifacts={"cast4_gguf_sha256": sha},
+    )
+    return sidecar, gguf_p, sha

@@ -1,0 +1,54 @@
+{
+  "model": "keptn/gemma4-31b-exl3 (gemma4-31b-exl3-4.89bpw.rad)",
+  "bundle_sha256": "77a3e8621690b0e10773223d7acb5e7003261b3f90a5344efd5713dfcec01a8f",
+  "method": "Topic-Matched Paired Contrastive Tap (24 pairs) + Winsorization (q=0.995) + Centered Ablation (u_CA)",
+  "inject_range": [25, 32],
+  "scale": 10.0,
+  "mode": "add",
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": {
+      "math": 2048,
+      "prose": 1024,
+      "ctrl": 256
+    }
+  },
+  "summary": {
+    "stock": {
+      "math_exact": "1/6",
+      "math_stop": "1/6",
+      "math_tok": 11905,
+      "prose_stop": "0/6",
+      "prose_content_chars": 11997,
+      "prose_slop_hits": 1,
+      "prose_distinct3": 0.97,
+      "prose_tok": 6144,
+      "ctrl_ok": "6/6",
+      "ctrl_tok": 571,
+      "total_tok": 18620
+    },
+    "opencast_paired_s10": {
+      "math_exact": "4/6",
+      "math_stop": "4/6",
+      "math_tok": 9452,
+      "prose_stop": "2/6",
+      "prose_content_chars": 15305,
+      "prose_slop_hits": 1,
+      "prose_distinct3": 0.9504,
+      "prose_tok": 5878,
+      "ctrl_ok": "6/6",
+      "ctrl_tok": 355,
+      "total_tok": 15685
+    },
+    "deltas": {
+      "math_exact_rel_pct": "+300.0%",
+      "math_tok_pct": "-20.6%",
+      "math_wall_time_pct": "-18.1%",
+      "prose_content_chars_pct": "+27.6%",
+      "prose_tok_pct": "-4.3%",
+      "ctrl_regressions": 0,
+      "ctrl_tok_pct": "-37.8%",
+      "total_tok_pct": "-15.8%"
+    }
+  }
+}
