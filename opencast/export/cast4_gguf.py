@@ -28,6 +28,10 @@ def _pack_kv_u32(k: str, v: int) -> bytes:
     return _pack_str(k) + struct.pack("<I", 4) + struct.pack("<I", int(v))
 
 
+def _pack_kv_f32(k: str, v: float) -> bytes:
+    return _pack_str(k) + struct.pack("<I", 6) + struct.pack("<f", float(v))
+
+
 def write_cast4_gguf(
     out_gguf: str | Path,
     tensors: dict[str, np.ndarray],
@@ -35,21 +39,55 @@ def write_cast4_gguf(
     base_model_sha256: str = "",
     sidecar_meta: dict | None = None,
     alignment: int = 32,
+    compat: str = "radiance",
+    bake_scale: bool = False,
 ) -> tuple[str, Path]:
-    """Write a verified .cast4 GGUF container and optional JSON sidecar.
+    """Write a verified, self-contained .cast4 GGUF v3 container and optional JSON sidecar.
+
+    Args:
+        compat: "radiance" (0-indexed `direction.{l}`, default) or "llama.cpp"
+            (1-indexed `direction.{l+1}` matching upstream llama.cpp `common_control_vector_load_one`).
+        bake_scale: When True and sidecar_meta has `scale`, pre-multiplies `direction.*`
+            tensors by `scale` and sets embedded `cast.default_scale = 1.0` so `llama-cli --control-vector`
+            works out-of-the-box with zero extra scale flags.
 
     Returns:
         (content_sha256, out_gguf_path)
     """
+    if compat not in ("radiance", "llama.cpp"):
+        raise ValueError(f"Unknown compat '{compat}'; expected 'radiance' or 'llama.cpp'")
+    index_base = 1 if compat == "llama.cpp" else 0
+    default_scale = float(sidecar_meta.get("scale", 1.0)) if sidecar_meta else 1.0
+    mode = str(sidecar_meta.get("mode", "add")) if sidecar_meta else "add"
+
     out_p = Path(out_gguf)
     out_p.parent.mkdir(parents=True, exist_ok=True)
 
+    # Remap tensor names if compat == "llama.cpp" (1-indexed) and optionally bake scale
+    remapped: dict[str, np.ndarray] = {}
+    max_layer_idx = -1
+    for name, arr_in in tensors.items():
+        arr = np.ascontiguousarray(arr_in, dtype=np.float32)
+        out_name = name
+        if "." in name:
+            prefix, suffix = name.split(".", 1)
+            if prefix in ("direction", "subspace", "target_cos") and suffix.isdigit():
+                lid = int(suffix)
+                max_layer_idx = max(max_layer_idx, lid)
+                out_name = f"{prefix}.{lid + index_base}"
+                if bake_scale and prefix == "direction" and default_scale != 1.0:
+                    arr = np.ascontiguousarray(arr * default_scale, dtype=np.float32)
+        remapped[out_name] = arr
+
+    effective_scale = 1.0 if bake_scale else default_scale
+    layer_count = (max_layer_idx + 1) if max_layer_idx >= 0 else len(remapped)
+
     # Sort tensors deterministically & compute timestamp-free content SHA256
-    sorted_names = sorted(tensors.keys())
+    sorted_names = sorted(remapped.keys())
     h = hashlib.sha256()
     f32_tensors: list[tuple[str, np.ndarray]] = []
     for name in sorted_names:
-        arr = np.ascontiguousarray(tensors[name], dtype=np.float32)
+        arr = remapped[name]
         h.update(name.encode("utf-8"))
         h.update(struct.pack("<I", arr.ndim))
         for d in arr.shape:
@@ -61,9 +99,13 @@ def write_cast4_gguf(
     kvs: list[bytes] = [
         _pack_kv_str("general.architecture", "controlvector"),
         _pack_kv_str("controlvector.model_hint", arch),
+        _pack_kv_u32("controlvector.layer_count", layer_count),
         _pack_kv_u32("general.alignment", alignment),
         _pack_kv_str("cast.format_version", "cast4"),
         _pack_kv_str("cast.content_sha256", content_sha),
+        _pack_kv_f32("cast.default_scale", effective_scale),
+        _pack_kv_str("cast.mode", mode),
+        _pack_kv_u32("cast.layer_index_base", index_base),
     ]
     if base_model_sha256:
         kvs.append(_pack_kv_str("cast.base_model_sha256", base_model_sha256))

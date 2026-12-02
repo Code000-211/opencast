@@ -1,0 +1,83 @@
+{
+  "schema": "opencast.library.v1",
+  "repo_id": "Code000-211/opencast-gemma4-31b",
+  "base_model": "keptn/gemma4-31b-exl3",
+  "base_model_sha256": "",
+  "vectors": {
+    "anti_slop": {
+      "path": "library/anti_slop/gemma4-control-vector.gguf",
+      "arch": "gemma4",
+      "hidden_dim": 5376,
+      "layer_range": [
+        24,
+        31
+      ],
+      "mode": "add",
+      "scale": 8.4187,
+      "sha256": "9a744550e19e3fc020f72eec9476321405e167830eca677ee83a23a8278f6d7f"
+    },
+    "code_rigor": {
+      "path": "library/code_rigor/gemma4-control-vector.gguf",
+      "arch": "gemma4",
+      "hidden_dim": 5376,
+      "layer_range": [
+        24,
+        31
+      ],
+      "mode": "add",
+      "scale": 7.677,
+      "sha256": "797934a17c217f19226f6e4a918f29af325d17acd6405c4e087aadb33931f41f"
+    },
+    "code_tech": {
+      "path": "pack/vectors/code_tech.gguf",
+      "arch": "gemma4",
+      "hidden_dim": 5376,
+      "layer_range": [
+        24,
+        31
+      ],
+      "mode": "add",
+      "scale": 7.677,
+      "sha256": "562829b03b6541fcf286a920b294fbc12c6b71dd88501896f1481fc255c21c3d"
+    },
+    "deep_reasoning": {
+      "path": "pack/vectors/deep_reasoning.gguf",
+      "arch": "gemma4",
+      "hidden_dim": 5376,
+      "layer_range": [
+        25,
+        32
+      ],
+      "mode": "add",
+      "scale": 10.0,
+      "sha256": "1d0af38f72ed6403b68e9cfe2f99ceaa2e3cb7a14db481578bddcd04b1a4b939"
+    },
+    "prose": {
+      "path": "pack/vectors/prose.gguf",
+      "arch": "gemma4",
+      "hidden_dim": 5376,
+      "layer_range": [
+        24,
+        31
+      ],
+      "mode": "add",
+      "scale": 8.4187,
+      "sha256": "5130328a351fdb325d1fe8fa2004945086ab1d1603ce941344124b930cfcd8f9"
+    }
+  },
+  "router_packs": [
+    {
+      "name": "pack",
+      "path": "pack",
+      "schema": "opencast.router_pack.v2",
+      "router_layer": 32,
+      "loo_accuracy": 1.0,
+      "routes": [
+        "code_tech",
+        "deep_reasoning",
+        "general_qa",
+        "prose"
+      ]
+    }
+  ]
+}

@@ -16,6 +16,7 @@ from typing import Any
 @dataclass
 class LayerHookSpec:
     layer_idx: int
+    layer_type: str = "full_attn"  # "full_attn" | "sliding_attn" | "linear_attn" | "mamba"
     attn_out_proj: str | None = None
     mlp_down_proj: str | None = None
     post_attn_norm: str | None = None
@@ -97,17 +98,30 @@ def inspect_hf_model(model: Any) -> ModelTopology:
             spec = LayerHookSpec(layer_idx=i)
             if f"{p}.self_attn.o_proj" in module_names:
                 spec.attn_out_proj = f"{p}.self_attn.o_proj"
+                layer_types_cfg = getattr(text_cfg, "layer_types", None)
+                if isinstance(layer_types_cfg, (list, tuple)) and i < len(layer_types_cfg):
+                    lt = str(layer_types_cfg[i]).lower()
+                    if "sliding" in lt:
+                        spec.layer_type = "sliding_attn"
             elif f"{p}.linear_attn.out_proj" in module_names:
                 spec.attn_out_proj = f"{p}.linear_attn.out_proj"
+                spec.layer_type = "linear_attn"
+                spec.is_linear_attn = True
+                any_linear = True
+            elif f"{p}.mixer.out_proj" in module_names or f"{p}.mamba.out_proj" in module_names:
+                spec.attn_out_proj = f"{p}.mixer.out_proj" if f"{p}.mixer.out_proj" in module_names else f"{p}.mamba.out_proj"
+                spec.layer_type = "mamba"
                 spec.is_linear_attn = True
                 any_linear = True
             if f"{p}.mlp.down_proj" in module_names:
                 spec.mlp_down_proj = f"{p}.mlp.down_proj"
+            elif f"{p}.mlp.shared_experts.down_proj" in module_names:
+                spec.mlp_down_proj = f"{p}.mlp.shared_experts.down_proj"
             if f"{p}.post_attention_layernorm" in module_names:
                 spec.post_attn_norm = f"{p}.post_attention_layernorm"
             if f"{p}.post_feedforward_layernorm" in module_names:
                 spec.post_mlp_norm = f"{p}.post_feedforward_layernorm"
-            for r_cand in (f"{p}.mlp.gate", f"{p}.block_sparse_moe.gate", f"{p}.moe.gate"):
+            for r_cand in (f"{p}.mlp.gate", f"{p}.block_sparse_moe.gate", f"{p}.moe.gate", f"{p}.mlp.router"):
                 if r_cand in module_names:
                     spec.is_moe = True
                     spec.moe_router = r_cand
@@ -143,3 +157,58 @@ def extract_effective_gamma(norm_weight: Any, norm_style: str):
     if norm_style == "post_norm_1pw":
         return 1.0 + w
     return w
+
+
+def get_input_device(model: Any) -> Any:
+    """Return the safe input tensor device even under multi-GPU / VLM `device_map='auto'`."""
+    if hasattr(model, "get_input_embeddings"):
+        emb = model.get_input_embeddings()
+        if emb is not None and hasattr(emb, "weight") and emb.weight is not None:
+            return emb.weight.device
+    return next(model.parameters()).device
+
+
+def load_hf_model_and_tokenizer(
+    model_id: str,
+    dtype: str = "bfloat16",
+    trust_remote_code: bool = False,
+    device_map: str = "auto",
+) -> tuple[Any, Any]:
+    """VLM-safe HuggingFace loader supporting both CausalLM and ImageTextToText (Gemma 3/4, Qwen2.5-VL, Llama 4)."""
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    torch_dtype = getattr(torch, dtype)
+    try:
+        tok = AutoTokenizer.from_pretrained(model_id, trust_remote_code=trust_remote_code)
+    except Exception:
+        from transformers import AutoProcessor
+        proc = AutoProcessor.from_pretrained(model_id, trust_remote_code=trust_remote_code)
+        tok = getattr(proc, "tokenizer", proc)
+
+    try:
+        model = AutoModelForCausalLM.from_pretrained(
+            model_id,
+            torch_dtype=torch_dtype,
+            device_map=device_map,
+            trust_remote_code=trust_remote_code,
+        )
+    except Exception:
+        try:
+            from transformers import AutoModelForImageTextToText
+            model = AutoModelForImageTextToText.from_pretrained(
+                model_id,
+                torch_dtype=torch_dtype,
+                device_map=device_map,
+                trust_remote_code=trust_remote_code,
+            )
+        except Exception:
+            from transformers import AutoModel
+            model = AutoModel.from_pretrained(
+                model_id,
+                torch_dtype=torch_dtype,
+                device_map=device_map,
+                trust_remote_code=trust_remote_code,
+            )
+    model.eval()
+    return model, tok

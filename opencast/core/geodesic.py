@@ -34,13 +34,14 @@ def geodesic_cosine_clamp_np(
     target_cos: float,
     step_norm: float | None = None,
     dtheta_max: float | None = None,
+    smooth_tau: float | None = None,
     eps: float = 1e-12,
 ) -> np.ndarray:
     """Apply exact geodesic cosine clamp in NumPy (supports 1D [d] or ND [..., d]).
 
     Pass either `dtheta_max` (radians) directly or `step_norm` (Euclidean budget L_d,
-    giving geodesic arc-length cap dtheta_max = L_d / ||h||_2). If neither is given,
-    rotates all the way to `target_cos`.
+    giving geodesic arc-length cap dtheta_max = L_d / ||h||_2). When `smooth_tau > 0`,
+    scales the angular step smoothly via `dt * tanh(max(0, theta - theta*) / smooth_tau)`.
     """
     orig_dtype = h.dtype
     h64 = np.asarray(h, dtype=np.float64)
@@ -67,6 +68,10 @@ def geodesic_cosine_clamp_np(
     else:
         dt = np.pi
 
+    if smooth_tau is not None and smooth_tau > 0.0:
+        gap = np.maximum(0.0, theta - theta_star)
+        dt = dt * np.tanh(gap / float(smooth_tau))
+
     theta_p = np.maximum(theta_star, theta - dt)
     c_p = np.cos(theta_p)
 
@@ -88,6 +93,7 @@ def geodesic_cosine_clamp_torch(
     target_cos: float,
     step_norm: float | None = None,
     dtheta_max: float | None = None,
+    smooth_tau: float | None = None,
     eps: float = 1e-12,
 ) -> "torch.Tensor":
     """Apply exact geodesic cosine clamp in PyTorch (FP32/FP64 internal precision)."""
@@ -117,6 +123,10 @@ def geodesic_cosine_clamp_torch(
     else:
         dt = torch.as_tensor(math.pi, dtype=work_dtype, device=hf.device)
 
+    if smooth_tau is not None and smooth_tau > 0.0:
+        gap = (theta - theta_star).clamp_min(0.0)
+        dt = dt * torch.tanh(gap / float(smooth_tau))
+
     theta_p = torch.maximum(
         torch.as_tensor(theta_star, dtype=work_dtype, device=hf.device),
         theta - dt,
@@ -133,3 +143,46 @@ def geodesic_cosine_clamp_torch(
 
     out = a * hf + b * v_hat
     return out.to(orig_dtype)
+
+
+def geodesic_subspace_clamp_np(
+    h: np.ndarray,
+    subspace_basis: np.ndarray,
+    target_cos: np.ndarray,
+    weights: np.ndarray | None = None,
+    dtheta_max: float = 0.05,
+    smooth_tau: float | None = 0.15,
+    eps: float = 1e-12,
+) -> np.ndarray:
+    """State-adaptive Rank-k Subspace Geodesic Steering in NumPy (O(kD) FLOPs, exact norm preservation).
+
+    Each token activates ONLY the subspace axes j where its cosine c_j < target_cos[j],
+    synthesizing a token-adaptive unit direction v_eff(h) = U^T d / ||d||_2 and rotating
+    exact norm-preservingly in span(h, v_eff).
+    """
+    orig_dtype = h.dtype
+    h64 = np.asarray(h, dtype=np.float64)
+    U = np.asarray(subspace_basis, dtype=np.float64)  # [k, D]
+    c_star = np.asarray(target_cos, dtype=np.float64).ravel()  # [k]
+    k = U.shape[0]
+    w = np.ones(k, dtype=np.float64) if weights is None else np.asarray(weights, dtype=np.float64).ravel()
+
+    flat = h64.reshape(-1, h64.shape[-1])
+    out_flat = flat.copy()
+    for idx in range(flat.shape[0]):
+        hi = flat[idx]
+        r = float(np.linalg.norm(hi))
+        if r <= eps:
+            continue
+        c = (U @ hi) / r
+        deficit = w * np.maximum(0.0, c_star - c)
+        d_norm = float(np.linalg.norm(deficit))
+        if d_norm <= eps:
+            continue
+        d_unit = deficit / d_norm
+        v_eff = U.T @ d_unit
+        c_eff_star = float(np.clip(np.dot(c_star, d_unit), -0.999, 0.999))
+        out_flat[idx] = geodesic_cosine_clamp_np(
+            hi, v_eff, target_cos=c_eff_star, dtheta_max=dtheta_max, smooth_tau=smooth_tau, eps=eps
+        )
+    return out_flat.reshape(h64.shape).astype(orig_dtype, copy=False)

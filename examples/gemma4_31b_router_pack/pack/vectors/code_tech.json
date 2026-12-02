@@ -18,5 +18,6 @@
     "band_avg_paired_snr": 0.5379,
     "band_median_h_norm": 307.08
   },
-  "content_sha256": "797934a17c217f19226f6e4a918f29af325d17acd6405c4e087aadb33931f41f"
+  "content_sha256": "562829b03b6541fcf286a920b294fbc12c6b71dd88501896f1481fc255c21c3d",
+  "pack_orthogonalized": "lowdin"
 }

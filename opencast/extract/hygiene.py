@@ -73,3 +73,40 @@ def orthogonalize_multi_attributes(
             basis_rows.append(v)
         out[name] = v
     return out
+
+
+def symmetric_lowdin_orthogonalize(
+    vectors: dict[str, np.ndarray],
+    eps: float = 1e-8,
+) -> dict[str, np.ndarray]:
+    """Order-invariant symmetric Löwdin orthogonalization: V_orth = (V V^T)^{-1/2} V.
+
+    Finds the closest mutually orthonormal set of directions in Frobenius norm
+    (minimal distortion to every attribute, independent of dict ordering).
+    """
+    names = list(vectors.keys())
+    if len(names) <= 1:
+        out = {}
+        for k, v in vectors.items():
+            v64 = np.asarray(v, dtype=np.float64)
+            n = float(np.linalg.norm(v64))
+            out[k] = (v64 / n) if n > eps else v64.copy()
+        return out
+
+    rows = []
+    for k in names:
+        v64 = np.asarray(vectors[k], dtype=np.float64)
+        n = float(np.linalg.norm(v64))
+        rows.append((v64 / n) if n > eps else v64.copy())
+    V = np.stack(rows, axis=0)  # [K, D]
+    gram = V @ V.T              # [K, K]
+    eigvals, eigvecs = np.linalg.eigh(gram)
+    inv_sqrt = 1.0 / np.sqrt(np.maximum(eigvals, eps))
+    W = (eigvecs * inv_sqrt[None, :]) @ eigvecs.T  # (V V^T)^{-1/2}
+    V_orth = W @ V
+    out: dict[str, np.ndarray] = {}
+    for i, k in enumerate(names):
+        v = V_orth[i]
+        n = float(np.linalg.norm(v))
+        out[k] = (v / n) if n > eps else v
+    return out

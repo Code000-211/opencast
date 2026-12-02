@@ -163,3 +163,53 @@ def test_autotune_pareto_selection_and_control_gate(tmp_path: Path):
     assert sha is not None and len(sha) == 64
     assert (tmp_path / "autotune_report.json").exists()
 
+
+def test_modular_router_pack_train_assemble_and_route(tmp_path: Path):
+    from opencast.router.pack import assemble_router_pack, route_hidden_state, train_router_probes
+
+    rng = np.random.default_rng(123)
+    D = 64
+    # Create 4 well-separated route clusters
+    centroids = {}
+    acts_by_route = {}
+    for rname in ("deep_reasoning", "code_tech", "prose", "general_qa"):
+        c = rng.standard_normal(D)
+        c /= np.linalg.norm(c)
+        centroids[rname] = c
+        acts_by_route[rname] = c[None, :] * 20.0 + rng.standard_normal((12, D)) * 0.5
+
+    trained = train_router_probes(acts_by_route, router_layer=28)
+    assert trained.loo_accuracy == 1.0
+
+    # Export two independent .cast4 vectors and compose them into a router pack with bypass
+    vec_math_dir = tmp_path / "lib_math"
+    vec_code_dir = tmp_path / "lib_code"
+    res_m = extract_paired_universal(_make_synthetic_model_acts(32, D, 50.0, 16, seed=1))
+    res_c = extract_paired_universal(_make_synthetic_model_acts(32, D, 50.0, 16, seed=2))
+    _, gguf_m, _ = export_paired_bundle(res_m, vec_math_dir, arch="gemma4", base_model="test", recipe_name="anti_overthink")
+    _, gguf_c, _ = export_paired_bundle(res_c, vec_code_dir, arch="gemma4", base_model="test", recipe_name="code_rigor")
+
+    pack_dir = tmp_path / "pack"
+    manifest_p = assemble_router_pack(
+        pack_dir,
+        trained,
+        {
+            "deep_reasoning": gguf_m,
+            "code_tech": gguf_c,
+            "prose": None,       # user chose bypass
+            "general_qa": None,  # user chose bypass
+        },
+        arch="gemma4",
+        base_model="keptn/gemma4-31b-exl3",
+    )
+    assert manifest_p.exists()
+    assert (pack_dir / "vectors" / "deep_reasoning.gguf").exists()
+    assert (pack_dir / "vectors" / "code_tech.gguf").exists()
+    assert not (pack_dir / "vectors" / "general_qa.gguf").exists()
+
+    for rname, c in centroids.items():
+        chosen, margin, _, rw, is_ood = route_hidden_state(c * 20.0, trained.weights, trained.bias, trained.route_names)
+        assert chosen == rname
+        assert margin > 0.2
+        assert not is_ood and rw == {rname: 1.0}
+
