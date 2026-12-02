@@ -31,6 +31,7 @@ class ModelTopology:
     norm_style: str  # "pre_norm" | "post_norm_1pw" | "post_norm_w"
     num_layers: int
     hidden_size: int
+    layer_prefix: str = "model.layers"
     hc_streams: int = 1
     is_moe: bool = False
     is_hybrid_linear_attn: bool = False
@@ -67,9 +68,18 @@ def inspect_hf_model(model: Any) -> ModelTopology:
     module_names = {name for name, _ in model.named_modules()}
     norm_style = detect_norm_style(model_type, module_names)
 
-    # Locate decoder layer prefix (supports language_model.model.layers for VLMs like Gemma-4)
+    # Locate decoder layer prefix (supports VLMs like Gemma-4, GPT-NeoX, OPT, MPT, Llama/Qwen/Mistral)
     layer_prefix = None
-    for cand in ("model.layers", "language_model.model.layers", "transformer.h", "layers"):
+    for cand in (
+        "model.layers",
+        "language_model.model.layers",
+        "model.language_model.layers",
+        "transformer.h",
+        "transformer.blocks",
+        "gpt_neox.layers",
+        "model.decoder.layers",
+        "layers",
+    ):
         if any(n.startswith(f"{cand}.0") for n in module_names):
             layer_prefix = cand
             break
@@ -115,6 +125,7 @@ def inspect_hf_model(model: Any) -> ModelTopology:
         norm_style=norm_style,
         num_layers=num_layers,
         hidden_size=hidden_size,
+        layer_prefix=layer_prefix or "model.layers",
         hc_streams=hc_streams,
         is_moe=any_moe,
         is_hybrid_linear_attn=any_linear,
