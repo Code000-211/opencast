@@ -471,23 +471,26 @@ def train_ml_router(
     try:
         import lightgbm as lgb
 
+        is_large = len(tr_idx) >= 500
         for r in range(R):
             dtrain = lgb.Dataset(X_tr, label=Y_tr[:, r])
             booster = lgb.train(
                 {
                     "objective": "binary",
                     "metric": "binary_logloss",
-                    "learning_rate": 0.10,
-                    "max_depth": 3,
-                    "num_leaves": 7,
-                    "min_data_in_leaf": max(2, min(8, len(tr_idx) // 12)),
-                    "lambda_l2": 1.5,
-                    "feature_fraction": 0.85,
+                    "learning_rate": 0.08 if is_large else 0.10,
+                    "max_depth": 6 if is_large else 3,
+                    "num_leaves": 31 if is_large else 7,
+                    "min_data_in_leaf": max(4, min(16, len(tr_idx) // 40)) if is_large else max(2, min(8, len(tr_idx) // 12)),
+                    "lambda_l2": 2.0 if is_large else 1.5,
+                    "feature_fraction": 0.80 if is_large else 0.85,
+                    "bagging_fraction": 0.85 if is_large else 1.0,
+                    "bagging_freq": 1 if is_large else 0,
                     "verbose": -1,
                     "seed": seed + r,
                 },
                 dtrain,
-                num_boost_round=35,
+                num_boost_round=80 if is_large else 35,
             )
             models.append(booster)
         backend = "lightgbm"

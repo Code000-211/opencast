@@ -5,8 +5,8 @@
   "base_model": "inkling-2-mini-iq4r",
   "router_layer": 9,
   "layer_range": [
-    11,
-    14
+    10,
+    13
   ],
   "experts": [
     "anti_overthink",
@@ -19,14 +19,14 @@
     "creative_voice"
   ],
   "expert_scales": {
-    "anti_overthink": 0.024,
-    "code_rigor": 0.024,
-    "anti_slop": 0.024,
-    "concise_direct": 0.024,
-    "step_by_step": 0.024,
-    "factual_grounded": 0.024,
-    "structured_format": 0.024,
-    "creative_voice": 0.024
+    "anti_overthink": 0.012,
+    "code_rigor": 0.012,
+    "anti_slop": 0.012,
+    "concise_direct": 0.012,
+    "step_by_step": 0.012,
+    "factual_grounded": 0.012,
+    "structured_format": 0.012,
+    "creative_voice": 0.012
   },
   "route_map": {
     "neutral_strict": [
@@ -92,8 +92,8 @@
   },
   "rank32_ood": {
     "rank": 32,
-    "max_orth_res": 0.26506,
-    "max_sub_maha": 2.12473
+    "max_orth_res": 0.37129,
+    "max_sub_maha": 1.91769
   },
-  "content_sha256": "4ec62ec041004c29843f5d438367b6d7e567c764b6f2d00c157b9ff4e202c829"
+  "content_sha256": "f2f7e93545434dee3398692966dc97f22d718d83fe8049bc9bc2a5db4e65eab7"
 }

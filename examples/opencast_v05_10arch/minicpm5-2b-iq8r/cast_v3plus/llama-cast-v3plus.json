@@ -92,8 +92,8 @@
   },
   "rank32_ood": {
     "rank": 32,
-    "max_orth_res": 0.17516,
-    "max_sub_maha": 1.98254
+    "max_orth_res": 0.26282,
+    "max_sub_maha": 2.26882
   },
-  "content_sha256": "cfefc6ab66b44218cd6d23ac3da42039a7a3998647db78e8acf49b9da83cbf0a"
+  "content_sha256": "b620202cfec0d2181dee6516f238c7ab291821b2196e49acd987a7f832b2d544"
 }

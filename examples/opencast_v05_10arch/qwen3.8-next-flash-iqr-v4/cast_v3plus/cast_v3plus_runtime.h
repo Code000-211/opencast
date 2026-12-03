@@ -5,8 +5,8 @@
 namespace opencast_cast_v3plus {
 static constexpr int kNumExperts = 8;
 static constexpr int kOodRank = 32;
-static constexpr float kOodMaxOrthRes = 0.586150f;
-static constexpr float kOodMaxSubMaha = 2.335800f;
+static constexpr float kOodMaxOrthRes = 1.074010f;
+static constexpr float kOodMaxSubMaha = 2.501480f;
 static constexpr int kThinkRampStart = 384;
 static constexpr int kThinkRampEnd = 2048;
 static constexpr float kPidKp = 0.650000f;

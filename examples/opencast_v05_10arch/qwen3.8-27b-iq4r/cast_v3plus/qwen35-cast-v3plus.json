@@ -5,8 +5,8 @@
   "base_model": "qwen3.8-27b-iq4r",
   "router_layer": 25,
   "layer_range": [
-    19,
-    30
+    22,
+    33
   ],
   "experts": [
     "anti_overthink",
@@ -92,8 +92,8 @@
   },
   "rank32_ood": {
     "rank": 32,
-    "max_orth_res": 0.10451,
-    "max_sub_maha": 1.88441
+    "max_orth_res": 0.13902,
+    "max_sub_maha": 2.02073
   },
-  "content_sha256": "76a61836473de5cb6e07f46d2d809b2efd4285c150b8e523f1556d80ea15cf05"
+  "content_sha256": "298d3362552859c5bb3df1861ca9cf7924cda7b5ad4c002faeafae6b700f1a0b"
 }

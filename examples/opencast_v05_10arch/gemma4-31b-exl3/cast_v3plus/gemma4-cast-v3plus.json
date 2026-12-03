@@ -5,8 +5,8 @@
   "base_model": "gemma4-31b-exl3",
   "router_layer": 24,
   "layer_range": [
-    25,
-    32
+    26,
+    30
   ],
   "experts": [
     "anti_overthink",
@@ -19,14 +19,14 @@
     "creative_voice"
   ],
   "expert_scales": {
-    "anti_overthink": 0.03,
-    "code_rigor": 0.03,
-    "anti_slop": 0.03,
-    "concise_direct": 0.03,
-    "step_by_step": 0.03,
-    "factual_grounded": 0.03,
-    "structured_format": 0.03,
-    "creative_voice": 0.03
+    "anti_overthink": 0.012,
+    "code_rigor": 0.012,
+    "anti_slop": 0.012,
+    "concise_direct": 0.012,
+    "step_by_step": 0.012,
+    "factual_grounded": 0.012,
+    "structured_format": 0.012,
+    "creative_voice": 0.012
   },
   "route_map": {
     "neutral_strict": [
@@ -75,8 +75,8 @@
       7
     ]
   },
-  "inject_mode": "directional_ablation",
-  "gate_tau": 0.3,
+  "inject_mode": "additive",
+  "gate_tau": 0.0,
   "think_ramp": {
     "start_tokens": 384,
     "end_tokens": 2048,
@@ -92,8 +92,8 @@
   },
   "rank32_ood": {
     "rank": 32,
-    "max_orth_res": 0.12874,
-    "max_sub_maha": 2.18594
+    "max_orth_res": 0.15076,
+    "max_sub_maha": 2.39625
   },
-  "content_sha256": "1d96827c6356d3ae578bfbbd8b4344064c6abdf2df038e522b71a790861c99c9"
+  "content_sha256": "6176812f8ac4c680f4a9d493b394948dee2e3667ddb8ff9af3287889f364c657"
 }

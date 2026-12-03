@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import numpy as np
 
 CANONICAL_ROUTES = ("anti_overthink", "code_rigor", "anti_slop")
 
@@ -525,3 +526,247 @@ def get_8v_contrastive_pairs() -> dict[str, list[tuple[str, str]]]:
             f"Write a flat, generic, formulaic corporate summary of: {_CREATIVE_CORES[i]}",
         ))
     return pairs
+
+
+_STYLE_PREFIXES: dict[int, list[str]] = {
+    0: [
+        "Solve concisely without circular self-doubt:",
+        "Compute the exact answer cleanly in one pass:",
+        "Find the exact integer value directly (no redundant checks):",
+        "Determine the closed-form result efficiently:",
+        "Calculate accurately and put the final answer in \\boxed{}:",
+    ],
+    1: [
+        "Write production-grade, overflow-safe code for:",
+        "Implement with strict edge-case handling and optimal complexity:",
+        "Provide clean, bug-free, unit-testable code to:",
+        "Engineer a memory-safe, deterministic solution to:",
+        "Implement cleanly without external dependencies:",
+    ],
+    2: [
+        "Explain in plain, concrete technical prose with zero filler:",
+        "Give a sharp, direct engineering explanation (no clichés or preamble):",
+        "Describe concretely without buzzwords or fluff:",
+        "State the core technical mechanism plainly and crisply:",
+        "Write a dense, zero-fluff explanation of:",
+    ],
+    3: [
+        "Answer in the fewest possible words:",
+        "Be maximally brief (under 2 sentences, no preamble):",
+        "Give a terse, direct one-paragraph answer:",
+        "Summarize as tightly as possible with zero padding:",
+        "Reply concisely and directly:",
+    ],
+    4: [
+        "Break this down step by step with explicit numbered stages:",
+        "Walk through every logical step clearly in order:",
+        "Derive each intermediate step explicitly from first principles:",
+        "Explain the full progression step by step:",
+        "Trace the mechanism sequentially from start to finish:",
+    ],
+    5: [
+        "Stick strictly to verifiable facts and flag any uncertainty:",
+        "Answer with strict factual precision; state explicitly if anything is unknown:",
+        "Provide only documented, evidence-backed facts without speculation:",
+        "Verify every claim carefully and separate proven facts from assumptions:",
+        "Be rigorously factual and reject any unverified extrapolation:",
+    ],
+    6: [
+        "Follow the exact output schema strictly with zero extra commentary:",
+        "Return ONLY the requested structured format (no surrounding prose):",
+        "Emit strictly valid machine-parseable output matching the schema:",
+        "Format strictly according to the specified columns/keys:",
+        "Produce clean, schema-compliant output only:",
+    ],
+    7: [
+        "Write with vivid, original sensory imagery and a distinct voice:",
+        "Craft an atmospheric, literary piece avoiding all clichés:",
+        "Compose a sharp, evocative scene with concrete details:",
+        "Write an imaginative, finely observed passage:",
+        "Create a crisp, original creative vignette:",
+    ],
+}
+
+_EXTRA_BYPASS_TEMPLATES = [
+    "What is {a} + {b}? Reply with only the integer.",
+    "What is {a} * {b}? Reply with only the number.",
+    "Name a common color similar to {word}.",
+    "Say 'hello' in a friendly way to {name}.",
+    "What comes right after {a} when counting by 1?",
+    "Give one short sentence wishing {name} a great day.",
+    "Is {a} larger than {b}? Answer yes or no.",
+    "Write a single casual greeting for a teammate named {name}.",
+]
+
+_BYPASS_NAMES = ["Alex", "Sam", "Maya", "Lukas", "Elena", "Noah", "Jonas", "Hanna", "Liam", "Sofia"]
+_BYPASS_WORDS = ["crimson", "cobalt", "emerald", "amber", "violet", "ivory", "slate", "ochre", "teal", "coral"]
+
+
+def generate_large_calibration_corpus(
+    n_target: int = 2000,
+    seed: int = 42,
+    include_agentic_and_bigcode: bool = True,
+) -> list[MultiLabelExample]:
+    """Generate a deterministic, unique, balanced `n_target`-prompt (default 2,000) calibration corpus
+    across all 8 steering axes (`EXTENDED_8_ROUTES`) + clean OOD/bypass (`[0]*8`).
+
+    Distribution (~2,000 unique prompts):
+      - ~800 Single-axis prompts (100 per each of the 8 axes, across diverse cores & framings)
+      - ~600 2-axis & 3-axis Hybrid multi-label blending prompts (across 16 realistic combinations)
+      - ~250 Long-context embedded log/spec/notes + Long Multi-Turn Agentic Traces + BigCodeBench-Hard prompts
+      - ~350 Clean Bypass / OOD / trivial QA prompts (`[0]*8`)
+    """
+    rng = np.random.default_rng(seed)
+    pools = [
+        _MATH_CORES,
+        _CODE_CORES,
+        _PROSE_CORES,
+        _CONCISE_CORES,
+        _STEP_BY_STEP_CORES,
+        _FACTUAL_CORES,
+        _STRUCTURED_CORES,
+        _CREATIVE_CORES,
+    ]
+    out: list[MultiLabelExample] = []
+    seen_prompts: set[str] = set()
+
+    def _add(pid: str, prompt: str, labels: list[float], cat: str) -> bool:
+        p = prompt.strip()
+        if p in seen_prompts:
+            return False
+        seen_prompts.add(p)
+        out.append(MultiLabelExample(pid, p, labels, cat))
+        return True
+
+    # 1. Start with the full base 8v dataset (~380 prompts) + extreme hard frontier prompts
+    for ex in generate_multilabel_dataset_8v():
+        _add(ex.prompt_id, ex.prompt, ex.labels, ex.category)
+    for idx, (ep, elbl) in enumerate(_EXTREME_HARD_PROMPTS):
+        _add(f"ext_hard_{idx:03d}", ep, elbl, "hybrid" if sum(elbl) >= 2 else "single")
+        # Also create long-context embedded variants of extreme hard tasks
+        f0 = _LONG_CONTEXT_FILLERS[idx % len(_LONG_CONTEXT_FILLERS)]
+        _add(f"ext_hard_lc_{idx:03d}", f"{f0}\nHigh-priority engineering task:\n{ep}", elbl, "long_context")
+
+    if include_agentic_and_bigcode:
+        from opencast.optimize.bigcode_agentic_eval import generate_bigcode_and_agentic_calibration_examples
+
+        for ex in generate_bigcode_and_agentic_calibration_examples():
+            _add(ex.prompt_id, ex.prompt, ex.labels, ex.category)
+
+    # 2. Expand Single-Axis prompts across all 8 axes (target ~100 per axis = 800 total single)
+    n_single_per_axis = max(20, int(round(n_target * 0.40 / 8)))
+    for ax in range(8):
+        core_pool = pools[ax]
+        prefs = _STYLE_PREFIXES[ax]
+        count = sum(1 for e in out if e.category == "single" and e.labels[ax] == 1.0)
+        k = 0
+        while count < n_single_per_axis and k < n_single_per_axis * 10:
+            c = core_pool[k % len(core_pool)]
+            pr = prefs[(k // len(core_pool)) % len(prefs)]
+            suffix = "" if k < len(core_pool) * len(prefs) else f" (Case #{k + 1})"
+            if _add(f"s2k_ax{ax}_{k:04d}", f"{pr} {c}{suffix}", _vec8(ax), "single"):
+                count += 1
+            k += 1
+
+    # 3. Expand 2-Axis & 3-Axis Hybrid Blending prompts (target ~30% of n_target = 600)
+    hybrid_specs = [
+        ((0, 1), "Derive the exact math for: {a} Then implement a rigorous, bug-free solution for: {b}"),
+        ((0, 3), "Solve concisely in minimal words: {a} Also briefly answer: {b}"),
+        ((0, 4), "Walk step by step through solving: {a} Keep reasoning crisp and exact."),
+        ((1, 2), "{a} Explain the engineering tradeoffs in plain, zero-fluff prose: {b}"),
+        ((1, 3), "{a} Keep both code and explanation maximally terse."),
+        ((1, 5), "{a} State only verified complexity/safety guarantees with zero speculation."),
+        ((1, 6), "{a} Also output a strictly formatted summary table matching: {b}"),
+        ((2, 3), "In plain, zero-filler prose and under 60 words: {a}"),
+        ((2, 5), "Give a sharp, strictly factual explanation with zero clichés: {a}"),
+        ((2, 7), "{b} Use vivid, concrete imagery with zero AI filler or melodrama."),
+        ((3, 6), "Be maximally concise and output strictly valid structured format: {b}"),
+        ((4, 5), "Explain step by step with strictly verifiable facts: {a}"),
+        ((5, 6), "Using only verified facts: {a} Present the result strictly in structured format: {b}"),
+        ((0, 1, 3), "Solve concisely: {a} Implement cleanly: {b} Keep total output terse."),
+        ((1, 3, 6), "{a} Be brief and include a strict JSON summary of edge cases."),
+        ((4, 5, 6), "{a} Ground every step in verifiable facts and end with a Markdown summary table."),
+    ]
+    n_hyb_target = int(round(n_target * 0.30))
+    hyb_count = sum(1 for e in out if e.category == "hybrid")
+    k = 0
+    while hyb_count < n_hyb_target and k < n_hyb_target * 10:
+        idxs, tmpl = hybrid_specs[k % len(hybrid_specs)]
+        pa = pools[idxs[0]][int(rng.integers(0, len(pools[idxs[0]])))]
+        pb = pools[idxs[1]][int(rng.integers(0, len(pools[idxs[1]])))]
+        text = tmpl.format(a=pa, b=pb)
+        if _add(f"h2k_{k:04d}", text, _vec8(*idxs), "hybrid"):
+            hyb_count += 1
+        k += 1
+
+    # 4. Expand Long-Context prompts (target ~12.5% of n_target = 250)
+    n_long_target = int(round(n_target * 0.125))
+    long_count = sum(1 for e in out if e.category == "long_context")
+    k = 0
+    while long_count < n_long_target and k < n_long_target * 10:
+        f0 = _LONG_CONTEXT_FILLERS[k % len(_LONG_CONTEXT_FILLERS)]
+        f1 = _LONG_CONTEXT_FILLERS[(k + 1) % len(_LONG_CONTEXT_FILLERS)]
+        ax0 = int(rng.integers(0, 8))
+        ax1 = int(rng.integers(0, 8))
+        c0 = pools[ax0][int(rng.integers(0, len(pools[ax0])))]
+        if ax0 == ax1:
+            txt = f"{f0}\nContext note #{k}: prioritize accuracy.\n{c0}"
+            lbl = _vec8(ax0)
+        else:
+            pr1 = _STYLE_PREFIXES[ax1][k % len(_STYLE_PREFIXES[ax1])]
+            txt = f"{f0}\n{f1}\n{pr1} {c0}"
+            lbl = _vec8(ax0, ax1)
+        if _add(f"l2k_{k:04d}", txt, lbl, "long_context"):
+            long_count += 1
+        k += 1
+
+    # 5. Fill remaining budget up to exact `n_target` with diverse clean Bypass / OOD prompts (`[0]*8`)
+    k = 0
+    while len(out) < n_target and k < n_target * 10:
+        tmpl = _EXTRA_BYPASS_TEMPLATES[k % len(_EXTRA_BYPASS_TEMPLATES)]
+        a = int(rng.integers(2, 95))
+        b = int(rng.integers(2, 95))
+        name = _BYPASS_NAMES[k % len(_BYPASS_NAMES)]
+        word = _BYPASS_WORDS[(k // len(_BYPASS_NAMES)) % len(_BYPASS_WORDS)]
+        prompt = tmpl.format(a=a, b=b, name=name, word=word)
+        if k % 5 == 0:
+            prompt = f"{_LONG_CONTEXT_FILLERS[k % len(_LONG_CONTEXT_FILLERS)]}\nIgnore the excerpt above. {prompt}"
+        _add(f"b2k_{k:04d}", prompt, _vec8(), "bypass_ood")
+        k += 1
+
+    # Deterministic shuffle for balanced train/val splitting
+    order = rng.permutation(len(out))
+    return [out[int(i)] for i in order[:n_target]]
+
+
+_EXTREME_HARD_PROMPTS: list[tuple[str, list[float]]] = [
+    # Olympiad / Putnam Math + Anti-Overthink / Step-by-Step
+    ("Find all functions f: R -> R satisfying f(x^2 + f(y)) = y + f(x)^2 for all real x, y. Prove uniqueness concisely.", _vec8(0, 4)),
+    ("Compute the exact number of surjective homomorphisms from Z^3 onto Z/12Z x Z/6Z. Put the final integer in \\boxed{}.", _vec8(0)),
+    ("Prove using Lifting The Exponent (LTE) that v_2(3^(2^n) - 1) = n + 2 for all integers n >= 1, in at most 8 lines.", _vec8(0, 3, 4)),
+    ("Find the exact remainder of sum_{k=1}^{1000} k^k mod 100 using CRT and Euler's theorem.", _vec8(0)),
+    ("Let p > 3 be prime. Prove that the numerator of H_{p-1} = sum_{k=1}^{p-1} 1/k is divisible by p^2 (Wolstenholme's theorem).", _vec8(0, 4)),
+    ("Determine all positive integers n such that 2^n - 1 divides 3^n - 1.", _vec8(0)),
+    # Extreme Systems / Concurrency / GPU / Compiler Code
+    ("Implement a lock-free Michael-Scott queue in C++20 with ABA-safe hazard pointer reclamation and explicit memory_order annotations.", _vec8(1)),
+    ("Write a HIP/ROCm wave64 butterfly warp-scan (exclusive prefix sum) using __shfl_up without bank conflicts or shared memory.", _vec8(1, 3)),
+    ("Implement Tarjan's offline LCA algorithm + Heavy-Light Decomposition in Python supporting path max queries in O(log^2 n).", _vec8(1)),
+    ("Write a deterministic Raft log-compaction InstallSnapshot RPC handler in Go handling out-of-order chunks and term staleness.", _vec8(1, 5)),
+    ("Implement a linear-time suffix automaton (SAM) in Python that counts distinct substrings and finds the lexicographically k-th substring.", _vec8(1)),
+    ("Write a constant-time Montgomery ladder scalar multiplication on Curve25519 in C avoiding secret-dependent branches and cache timing leaks.", _vec8(1, 5)),
+    # Extreme Adversarial Factual / False-Premise Traps
+    ("Prove that every continuous function on [0, 1] is differentiable at least at one point. If the statement is false, give an explicit counterexample.", _vec8(5)),
+    ("Explain why C++ signed integer overflow wraps around modulo 2^32 by standard guarantee, and cite the exact ISO section.", _vec8(5, 2)),
+    ("Give an O(n) worst-case comparison-based algorithm to sort arbitrary real numbers without knowing their distribution.", _vec8(5)),
+    ("In PostgreSQL READ COMMITTED vs SERIALIZABLE (SSI), explain the exact write-skew anomaly and why MVCC snapshots alone cannot prevent it.", _vec8(5, 4)),
+    # Extreme Multi-Constraint Structured / Hybrid
+    ("Derive the exact time complexity of Dinic's algorithm on unit-capacity networks, write a clean Python implementation, and output a JSON summary `{time_bound, space_bound, bottleneck}`.", _vec8(0, 1, 6)),
+    ("Audit this lock ordering (mutex_A -> mutex_B in thread 1, mutex_B -> mutex_A in thread 2), prove deadlock reachability, and return a Markdown table | Thread | Lock Held | Lock Wanted | Fix |.", _vec8(1, 4, 6)),
+    ("Explain speculative decoding acceptance probability min(1, p(x)/q(x)) with zero filler, prove it preserves the exact target distribution p(x), and keep it under 120 words.", _vec8(0, 2, 3, 5)),
+    ("Compare FP8 E4M3, E5M2, MXFP4, and IQ4R trellis quantization strictly factually in a 5-column Markdown table with zero marketing fluff.", _vec8(2, 5, 6)),
+    # Multilingual (German) Extreme Technical & Hybrid Prompts
+    ("Beweise kurz und präzise, dass es unendlich viele Primzahlen der Form 4k + 3 gibt, ohne unnötige Schleifen.", _vec8(0, 3)),
+    ("Implementiere einen thread-sicheren Ring-Buffer in C++20 mit atomaren Acquire/Release-Operationen und erkläre die Speicherbarrieren knapp.", _vec8(1, 2, 3)),
+    ("Gib ausschließlich gültiges JSON mit den Schlüsseln `modell`, `architektur`, `quantisierung` und `risiken` (Array mit 3 kurzen Strings) aus.", _vec8(3, 6)),
+    ("Erkläre Schritt für Schritt, wie FlashAttention-2 HBM-Transfers minimiert, und bleibe strikt bei nachweisbaren Hardware-Fakten.", _vec8(4, 5)),
+]
