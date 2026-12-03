@@ -150,6 +150,7 @@ def start_radiance(
     ocv6_bundle: str | None = None,
     decode_tap_dir: str | None = None,
     decode_stride: int = 8,
+    tap_dir: str | None = None,
 ) -> tuple[subprocess.Popen, Any]:
     yaml_p = Path(f"/tmp/serve_v06_{spec['name']}_{port}_{tag}.yaml")
     log_p = Path(f"/tmp/rad_v06_{spec['name']}_{port}_{tag}.log")
@@ -177,6 +178,8 @@ def start_radiance(
     env.pop("OPENCAST_DECODE_TAP_DIR", None)
     env.pop("OPENCAST_CAST_BUNDLE", None)
     env["ROCR_VISIBLE_DEVICES"] = gpu_ids
+    if tap_dir:
+        env["OPENCAST_TAP_DIR"] = str(tap_dir)
     if ocv6_bundle:
         env["OPENCAST_CAST_BUNDLE"] = str(ocv6_bundle)
     if decode_tap_dir:

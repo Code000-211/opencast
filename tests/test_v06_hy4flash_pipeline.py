@@ -94,6 +94,7 @@ class TestOpenCASTv06Pipeline(unittest.TestCase):
         self.assertLess(u_reg, 0.0)
 
     def test_ocv6_cpp17_plugin_hook_parity(self):
+        """Per-sequence state + real </think> detection + geodesic norm preservation (g++ C++17)."""
         if shutil.which("g++") is None:
             self.skipTest("g++ not available")
         with tempfile.TemporaryDirectory() as td:
@@ -111,7 +112,7 @@ class TestOpenCASTv06Pipeline(unittest.TestCase):
                 n_layers=12, hidden_dim=E, router_layer=3, lo_layer=4, hi_layer=7,
                 think_ramp_start=10, think_ramp_end=50, think_phase_cap=60,
                 alpha_think=0.06, alpha_answer=0.02, cnp_clamp=0.18, pid_gain=0.4,
-                ood_max_orth_res=0.95,
+                ood_max_orth_res=0.95, think_end_id=777,
             )
             bp = export_ocv6_bundle(
                 tdp / "parity.ocv6", cfg=cfg, router_mu=mu, router_W=W, router_b=b,
@@ -119,33 +120,82 @@ class TestOpenCASTv06Pipeline(unittest.TestCase):
             )
             cpp = tdp / "parity.cpp"
             cpp.write_text(
-                '#include <cassert>\n'
-                '#include <cmath>\n'
-                '#include <vector>\n'
+                '#include <cassert>\n#include <cmath>\n#include <vector>\n'
                 '#include "opencast/runtime/opencast_cast_plugin_hook.h"\n'
+                'using namespace opencast_v06;\n'
                 'int main(int argc, char** argv) {\n'
-                '  opencast_v06::Ocv6Bundle b;\n'
-                '  assert(b.load_file(argv[1]));\n'
+                '  Ocv6Bundle b; assert(b.load_file(argv[1]));\n'
+                '  assert(sizeof(Ocv6Header) == 88 && b.hdr.think_end_id == 777);\n'
                 '  std::vector<float> h(32, 0.5f);\n'
+                '  // norm preservation\n'
                 '  const float* v = b.expert_dir(5, 1);\n'
-                '  double n0 = 0.0; for (float x : h) n0 += x * x; n0 = std::sqrt(n0);\n'
-                '  opencast_v06::apply_cnp_geodesic(h.data(), v, 32, 0.05f, 0.25f, true);\n'
-                '  double n1 = 0.0; for (float x : h) n1 += x * x; n1 = std::sqrt(n1);\n'
-                '  assert(std::fabs(n0 - n1) < 1e-4);\n'
-                '  opencast_v06::RuntimeState st; st.active_route = 0; st.decode_step = 30;\n'
-                '  int32_t ex = -1; float al = 0.0f; bool np_f = false;\n'
-                '  opencast_v06::compute_phase_steering(b, st, 4, h.data(), ex, al, np_f);\n'
-                '  assert(ex == 0 && !np_f && al > 0.02f);\n'
-                '  st.decode_step = 80;\n'
-                '  opencast_v06::compute_phase_steering(b, st, 4, h.data(), ex, al, np_f);\n'
-                '  assert(ex == 1 && np_f && std::fabs(al - 0.02f) < 1e-6f);\n'
-                '  return 0;\n'
-                '}\n',
+                '  double n0 = 0; for (float x : h) n0 += x*x;\n'
+                '  apply_cnp_geodesic(h.data(), v, 32, 0.05f, 0.25f, true);\n'
+                '  double n1 = 0; for (float x : h) n1 += x*x;\n'
+                '  assert(std::fabs(std::sqrt(n0) - std::sqrt(n1)) < 1e-4);\n'
+                '  // two interleaved sequences must not disturb each other\n'
+                '  SeqTable tab; tab.reset(11, 0); tab.reset(22, 1);\n'
+                '  SeqState* a = tab.find(11); SeqState* c2 = tab.find(22);\n'
+                '  for (int i = 0; i < 30; ++i) { RowPlan p = plan_row(b, *a, false, h.data()); assert(p.expert == 0 && !p.norm_preserve && p.alpha > 0.0f); if (i == 29) assert(p.alpha > 0.02f); }\n'
+                '  assert(a->step == 30 && c2->step == 0 && !c2->answered);\n'
+                '  // </think> token flips ONLY the sequence that saw it\n'
+                '  RowPlan pa = plan_row(b, *a, true, h.data());\n'
+                '  assert(a->answered && pa.expert == 1 && pa.norm_preserve && std::fabs(pa.alpha - 0.02f) < 1e-6f);\n'
+                '  RowPlan pc = plan_row(b, *c2, false, h.data());\n'
+                '  assert(!c2->answered && pc.expert == 0);\n'
+                '  // step-cap must NOT fire when think_end_id is known (100 steps > cap 60)\n'
+                '  SeqState& d = tab.reset(33, 2);\n'
+                '  for (int i = 0; i < 100; ++i) plan_row(b, d, false, h.data());\n'
+                '  assert(!d.answered);\n'
+                '  // bypass route -> no steering\n'
+                '  SeqState& e = tab.reset(44, -1); RowPlan pe = plan_row(b, e, false, h.data()); assert(pe.expert == -1);\n'
+                '  return 0;\n}\n',
                 encoding="utf-8",
             )
             bin_p = tdp / "parity"
             subprocess.run(["g++", "-std=c++17", "-O2", f"-I{REPO_ROOT}", str(cpp), "-o", str(bin_p)], check=True)
             subprocess.run([str(bin_p), str(bp)], check=True)
+
+    def test_linear_router_trains_and_matches_cpp_scores(self):
+        """Numpy ridge router separates routes on offset-heavy features and the C++ route_hidden agrees."""
+        from opencast.router.linear_router import train_linear_router
+
+        rng = np.random.default_rng(0)
+        E, R, N = 64, 4, 600
+        centers = rng.normal(size=(R, E)) * 2.0
+        Y = np.zeros((N, R))
+        X = rng.normal(size=(N, E)) + 40.0  # large common offset, like real residual streams
+        for i in range(N):
+            k = int(rng.integers(0, R + 1))  # k == R -> bypass (no label)
+            if k < R:
+                Y[i, k] = 1.0
+                X[i] += centers[k]
+        rt = train_linear_router(X, Y, d_pca=48)
+        self.assertGreater(rt.metrics["macro_f1"], 0.9)
+        self.assertGreater(rt.metrics["bypass_specificity"], 0.85)
+        py_route = rt.route(X[:50])
+
+        if shutil.which("g++") is None:
+            return
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            dirs = {l: rng.normal(size=(R, E)).astype(np.float32) for l in range(2, 4)}
+            cfg = Ocv6ExportConfig(n_layers=6, hidden_dim=E, router_layer=1, lo_layer=2, hi_layer=3,
+                                   min_route_margin=0.0, ood_max_orth_res=0.0, think_end_id=5)
+            bp = export_ocv6_bundle(tdp / "r.ocv6", cfg=cfg, router_mu=rt.mu, router_W=rt.W, router_b=rt.b,
+                                    route_map=[[-1, 0, -1]] * R, ood_basis=np.zeros((0, E), np.float32), expert_dirs=dirs)
+            np.asarray(X[:50], dtype=np.float32).tofile(tdp / "x.bin")
+            (tdp / "r.cpp").write_text(
+                '#include <cstdio>\n#include <vector>\n#include "opencast/runtime/opencast_cast_plugin_hook.h"\n'
+                'int main(int, char** a) { opencast_v06::Ocv6Bundle b; if (!b.load_file(a[1])) return 2;\n'
+                '  FILE* f = std::fopen(a[2], "rb"); std::vector<float> x(50 * b.hdr.hidden_dim);\n'
+                '  if (std::fread(x.data(), 4, x.size(), f) != x.size()) return 3;\n'
+                '  for (int i = 0; i < 50; ++i) std::printf("%d\\n", (int)b.route_hidden(&x[(size_t)i * b.hdr.hidden_dim]));\n'
+                '  return 0; }\n', encoding="utf-8")
+            subprocess.run(["g++", "-std=c++17", "-O2", f"-I{REPO_ROOT}", str(tdp / "r.cpp"), "-o", str(tdp / "r")], check=True)
+            out = subprocess.check_output([str(tdp / "r"), str(bp), str(tdp / "x.bin")], text=True).split()
+            cpp_route = np.array([int(v) for v in out])
+            self.assertGreaterEqual(float(np.mean(cpp_route == py_route)), 0.98)
 
 
 if __name__ == "__main__":

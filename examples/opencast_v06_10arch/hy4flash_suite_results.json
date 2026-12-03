@@ -1,0 +1,77 @@
+{
+  "stock": {
+    "runs": [
+      {
+        "passed": 7,
+        "total": 12,
+        "score": 0.5833,
+        "tokens": 21635,
+        "degenerated": false
+      },
+      {
+        "passed": 4,
+        "total": 12,
+        "score": 0.3333,
+        "tokens": 22769,
+        "degenerated": false
+      }
+    ],
+    "mean": {
+      "passed": 5.5,
+      "score": 0.45830000000000004,
+      "tokens": 22202.0,
+      "degenerated": false
+    },
+    "elapsed_s": 251.8
+  },
+  "dev_think_exit": {
+    "runs": [
+      {
+        "passed": 6,
+        "total": 12,
+        "score": 0.5,
+        "tokens": 21139,
+        "degenerated": false
+      },
+      {
+        "passed": 5,
+        "total": 12,
+        "score": 0.4167,
+        "tokens": 22076,
+        "degenerated": false
+      }
+    ],
+    "mean": {
+      "passed": 5.5,
+      "score": 0.45835000000000004,
+      "tokens": 21607.5,
+      "degenerated": false
+    },
+    "elapsed_s": 237.2
+  },
+  "universal_v3": {
+    "runs": [
+      {
+        "passed": 6,
+        "total": 12,
+        "score": 0.5,
+        "tokens": 21906,
+        "degenerated": false
+      },
+      {
+        "passed": 6,
+        "total": 12,
+        "score": 0.5,
+        "tokens": 21539,
+        "degenerated": false
+      }
+    ],
+    "mean": {
+      "passed": 6.0,
+      "score": 0.5,
+      "tokens": 21722.5,
+      "degenerated": false
+    },
+    "elapsed_s": 241.7
+  }
+}

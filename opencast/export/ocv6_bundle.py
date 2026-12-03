@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 
 
-OCV6_HEADER_FMT = "<4sIiiiiiiiiiiifffffff"  # 4s + 1 uint32 + 11 int32 + 7 float32 = 80 bytes
+OCV6_HEADER_FMT = "<4sIiiiiiiiiiiifffffffii"  # 4s + uint32 + 11 int32 + 7 float32 + 2 int32 = 88 bytes (version 2)
 
 
 @dataclass
@@ -34,6 +34,7 @@ class Ocv6ExportConfig:
     pid_decay: float = 0.92
     ood_max_orth_res: float = 0.45
     min_route_margin: float = 0.0
+    think_end_id: int = -1   # token id of </think>; -1 -> step-cap fallback
 
 
 def export_ocv6_bundle(
@@ -83,7 +84,7 @@ def export_ocv6_bundle(
     header_bytes = struct.pack(
         OCV6_HEADER_FMT,
         b"OCV6",
-        1,
+        2,
         int(cfg.n_layers),
         E,
         R,
@@ -102,6 +103,8 @@ def export_ocv6_bundle(
         float(cfg.pid_decay),
         float(cfg.ood_max_orth_res),
         float(cfg.min_route_margin),
+        int(cfg.think_end_id),
+        0,
     )
 
     with open(out, "wb") as fh:
