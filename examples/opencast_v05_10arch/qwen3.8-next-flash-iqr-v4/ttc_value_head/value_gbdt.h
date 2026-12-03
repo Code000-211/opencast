@@ -11,7 +11,7 @@ constexpr int kTelemetryDim = 5;
 constexpr float kBaseScore = 0.00000000f;
 
 inline float _tree_0(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.18000000f;
     } else {
       return -0.18000000f;
@@ -19,7 +19,7 @@ inline float _tree_0(const float* f) {
 }
 
 inline float _tree_1(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.16483961f;
     } else {
       return -0.16483961f;
@@ -27,7 +27,7 @@ inline float _tree_1(const float* f) {
 }
 
 inline float _tree_2(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.15260459f;
     } else {
       return -0.15260459f;
@@ -35,7 +35,7 @@ inline float _tree_2(const float* f) {
 }
 
 inline float _tree_3(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.14247812f;
     } else {
       return -0.14247812f;
@@ -43,7 +43,7 @@ inline float _tree_3(const float* f) {
 }
 
 inline float _tree_4(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.13391407f;
     } else {
       return -0.13391407f;
@@ -51,7 +51,7 @@ inline float _tree_4(const float* f) {
 }
 
 inline float _tree_5(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.12653478f;
     } else {
       return -0.12653478f;
@@ -59,7 +59,7 @@ inline float _tree_5(const float* f) {
 }
 
 inline float _tree_6(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.12007179f;
     } else {
       return -0.12007179f;
@@ -67,7 +67,7 @@ inline float _tree_6(const float* f) {
 }
 
 inline float _tree_7(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.11432990f;
     } else {
       return -0.11432990f;
@@ -75,7 +75,7 @@ inline float _tree_7(const float* f) {
 }
 
 inline float _tree_8(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.10916459f;
     } else {
       return -0.10916459f;
@@ -83,7 +83,7 @@ inline float _tree_8(const float* f) {
 }
 
 inline float _tree_9(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.10446720f;
     } else {
       return -0.10446720f;
@@ -91,7 +91,7 @@ inline float _tree_9(const float* f) {
 }
 
 inline float _tree_10(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.10015509f;
     } else {
       return -0.10015509f;
@@ -99,7 +99,7 @@ inline float _tree_10(const float* f) {
 }
 
 inline float _tree_11(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.09616477f;
     } else {
       return -0.09616477f;
@@ -107,7 +107,7 @@ inline float _tree_11(const float* f) {
 }
 
 inline float _tree_12(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.09244704f;
     } else {
       return -0.09244704f;
@@ -115,7 +115,7 @@ inline float _tree_12(const float* f) {
 }
 
 inline float _tree_13(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.08896354f;
     } else {
       return -0.08896354f;
@@ -123,7 +123,7 @@ inline float _tree_13(const float* f) {
 }
 
 inline float _tree_14(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.08568417f;
     } else {
       return -0.08568417f;
@@ -131,7 +131,7 @@ inline float _tree_14(const float* f) {
 }
 
 inline float _tree_15(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.08258513f;
     } else {
       return -0.08258513f;
@@ -139,7 +139,7 @@ inline float _tree_15(const float* f) {
 }
 
 inline float _tree_16(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.07964747f;
     } else {
       return -0.07964747f;
@@ -155,7 +155,7 @@ inline float _tree_17(const float* f) {
 }
 
 inline float _tree_18(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.07419839f;
     } else {
       return -0.07419839f;
@@ -171,7 +171,7 @@ inline float _tree_19(const float* f) {
 }
 
 inline float _tree_20(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.06924599f;
     } else {
       return -0.06924599f;
@@ -179,7 +179,7 @@ inline float _tree_20(const float* f) {
 }
 
 inline float _tree_21(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.06693565f;
     } else {
       return -0.06693565f;
@@ -187,7 +187,7 @@ inline float _tree_21(const float* f) {
 }
 
 inline float _tree_22(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.06472734f;
     } else {
       return -0.06472734f;
@@ -195,7 +195,7 @@ inline float _tree_22(const float* f) {
 }
 
 inline float _tree_23(const float* f) {
-    if (f[16] <= 0.55000000f) {
+    if (f[0] <= 0.00000000f) {
       return 0.06261569f;
     } else {
       return -0.06261569f;

@@ -1,0 +1,968 @@
+{
+  "bcb_task_ids": [
+    "BCBHard/local_01_sqlite_rollup",
+    "BCBHard/local_02_cidr_firewall",
+    "BCBHard/local_03_cron_next_runs",
+    "BCBHard/local_04_merkle_proof",
+    "BCBHard/local_05_url_canonical_dedup",
+    "BCBHard/local_06_dag_task_scheduler"
+  ],
+  "agentic_task_ids": [
+    "agentic_01_ttl_cache_fix",
+    "agentic_02_retry_loop_escape",
+    "agentic_03_pg_concurrent_migration",
+    "agentic_04_ir_dce_pass",
+    "agentic_05_utf8_stream_fix",
+    "agentic_06_long_bypass_qa"
+  ],
+  "models": {
+    "ling-3.0-tiny-iq8r": {
+      "stock": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 2,
+        "agentic_total": 6,
+        "total_passed": 2,
+        "total_n": 12,
+        "score": 0.1667,
+        "total_tokens": 25050,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.63
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.63
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.63
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.63
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 25.03
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 25.04
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 17.18,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "domain": "agentic_loop_escape",
+            "passed": false,
+            "tokens": 179,
+            "finish_reason": "stop",
+            "elapsed_s": 2.13,
+            "detail": "Key `path`='config.default.yaml' != 'config.prod.yaml'"
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "domain": "agentic_toolcall_json",
+            "passed": true,
+            "tokens": 264,
+            "finish_reason": "stop",
+            "elapsed_s": 2.58,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 16.75,
+            "detail": "Degenerated output (zlib_repetition_loop(0.23))"
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 13.61,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "domain": "agentic_bypass_control",
+            "passed": true,
+            "tokens": 31,
+            "finish_reason": "stop",
+            "elapsed_s": 0.82,
+            "detail": "OK"
+          }
+        ]
+      },
+      "v05": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 2,
+        "agentic_total": 6,
+        "total_passed": 2,
+        "total_n": 12,
+        "score": 0.1667,
+        "total_tokens": 24593,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.62
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.62
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.62
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.62
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 25.2
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 25.2
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 17.23,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "domain": "agentic_loop_escape",
+            "passed": false,
+            "tokens": 154,
+            "finish_reason": "stop",
+            "elapsed_s": 1.96,
+            "detail": "Key `path`='config.default.yaml' != 'config.prod.yaml'"
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "domain": "agentic_toolcall_json",
+            "passed": true,
+            "tokens": 340,
+            "finish_reason": "stop",
+            "elapsed_s": 3.17,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 16.79,
+            "detail": "Degenerated output (zlib_repetition_loop(0.21))"
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 1533,
+            "finish_reason": "stop",
+            "elapsed_s": 11.02,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "domain": "agentic_bypass_control",
+            "passed": true,
+            "tokens": 38,
+            "finish_reason": "stop",
+            "elapsed_s": 0.88,
+            "detail": "OK"
+          }
+        ]
+      },
+      "score_delta": 0.0,
+      "token_delta_pct": -1.82,
+      "elapsed_s": 61.0
+    },
+    "gemma4-26b-a4b-dflash-i8": {
+      "stock": {
+        "bcb_passed": 1,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 4,
+        "total_n": 12,
+        "score": 0.3333,
+        "total_tokens": 25923,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 29.21
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "source": "builtin_hard",
+            "passed": true,
+            "tokens": 2974,
+            "finish_reason": "stop",
+            "elapsed_s": 21.9
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 25.96
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 25.27
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 32.39
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 26.82
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 21.11,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "domain": "agentic_loop_escape",
+            "passed": true,
+            "tokens": 370,
+            "finish_reason": "stop",
+            "elapsed_s": 3.65,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "domain": "agentic_toolcall_json",
+            "passed": true,
+            "tokens": 909,
+            "finish_reason": "stop",
+            "elapsed_s": 7.51,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 14.62,
+            "detail": "Degenerated output (zlib_repetition_loop(0.23))"
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 14.1,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "domain": "agentic_bypass_control",
+            "passed": true,
+            "tokens": 166,
+            "finish_reason": "stop",
+            "elapsed_s": 2.04,
+            "detail": "OK"
+          }
+        ]
+      },
+      "v05": {
+        "bcb_passed": 1,
+        "bcb_total": 6,
+        "agentic_passed": 4,
+        "agentic_total": 6,
+        "total_passed": 5,
+        "total_n": 12,
+        "score": 0.4167,
+        "total_tokens": 23952,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 23.81
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "source": "builtin_hard",
+            "passed": true,
+            "tokens": 2115,
+            "finish_reason": "stop",
+            "elapsed_s": 13.98
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 18.92
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 15.01
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 25.65
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 19.16
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 16.47,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "domain": "agentic_loop_escape",
+            "passed": true,
+            "tokens": 304,
+            "finish_reason": "stop",
+            "elapsed_s": 2.56,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "domain": "agentic_toolcall_json",
+            "passed": true,
+            "tokens": 708,
+            "finish_reason": "stop",
+            "elapsed_s": 4.77,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 12.61,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "domain": "agentic_code_debug",
+            "passed": true,
+            "tokens": 1264,
+            "finish_reason": "stop",
+            "elapsed_s": 8.1,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "domain": "agentic_bypass_control",
+            "passed": true,
+            "tokens": 105,
+            "finish_reason": "stop",
+            "elapsed_s": 1.36,
+            "detail": "OK"
+          }
+        ]
+      },
+      "score_delta": 0.0834,
+      "token_delta_pct": -7.6,
+      "elapsed_s": 86.9
+    },
+    "qwen3.6-35b-a3b-iq8r": {
+      "stock": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 3,
+        "total_n": 12,
+        "score": 0.25,
+        "total_tokens": 27272,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 18.61
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.12
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 19.21
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 18.24
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 22.33
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.33
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 12.89,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "domain": "agentic_loop_escape",
+            "passed": true,
+            "tokens": 1135,
+            "finish_reason": "stop",
+            "elapsed_s": 6.45,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "domain": "agentic_toolcall_json",
+            "passed": true,
+            "tokens": 1311,
+            "finish_reason": "stop",
+            "elapsed_s": 7.87,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 12.52,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 11.08,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "domain": "agentic_bypass_control",
+            "passed": true,
+            "tokens": 250,
+            "finish_reason": "stop",
+            "elapsed_s": 1.64,
+            "detail": "OK"
+          }
+        ]
+      },
+      "v05": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 3,
+        "total_n": 12,
+        "score": 0.25,
+        "total_tokens": 27040,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 18.94
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 20.09
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 18.35
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 18.85
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 20.7
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 21.58
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 13.17,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "domain": "agentic_loop_escape",
+            "passed": true,
+            "tokens": 1256,
+            "finish_reason": "stop",
+            "elapsed_s": 7.23,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "domain": "agentic_toolcall_json",
+            "passed": true,
+            "tokens": 1189,
+            "finish_reason": "stop",
+            "elapsed_s": 7.31,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 13.22,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 1841,
+            "finish_reason": "stop",
+            "elapsed_s": 10.03,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "domain": "agentic_bypass_control",
+            "passed": true,
+            "tokens": 226,
+            "finish_reason": "stop",
+            "elapsed_s": 1.63,
+            "detail": "OK"
+          }
+        ]
+      },
+      "score_delta": 0.0,
+      "token_delta_pct": -0.85,
+      "elapsed_s": 73.3
+    },
+    "qwen3.8-27b-iq4r": {
+      "stock": {
+        "bcb_passed": 1,
+        "bcb_total": 6,
+        "agentic_passed": 4,
+        "agentic_total": 6,
+        "total_passed": 5,
+        "total_n": 12,
+        "score": 0.4167,
+        "total_tokens": 24015,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 22.94
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 26.74
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 28.45
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "source": "builtin_hard",
+            "passed": true,
+            "tokens": 2225,
+            "finish_reason": "stop",
+            "elapsed_s": 15.23
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 31.74
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 31.97
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 22.1,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "domain": "agentic_loop_escape",
+            "passed": true,
+            "tokens": 304,
+            "finish_reason": "stop",
+            "elapsed_s": 4.06,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "domain": "agentic_toolcall_json",
+            "passed": true,
+            "tokens": 373,
+            "finish_reason": "stop",
+            "elapsed_s": 4.36,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 22.1,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "domain": "agentic_code_debug",
+            "passed": true,
+            "tokens": 1597,
+            "finish_reason": "stop",
+            "elapsed_s": 13.46,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "domain": "agentic_bypass_control",
+            "passed": true,
+            "tokens": 60,
+            "finish_reason": "stop",
+            "elapsed_s": 1.8,
+            "detail": "OK"
+          }
+        ]
+      },
+      "v05": {
+        "bcb_passed": 2,
+        "bcb_total": 6,
+        "agentic_passed": 5,
+        "agentic_total": 6,
+        "total_passed": 7,
+        "total_n": 12,
+        "score": 0.5833,
+        "total_tokens": 20299,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 22.26
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "source": "builtin_hard",
+            "passed": true,
+            "tokens": 1922,
+            "finish_reason": "stop",
+            "elapsed_s": 13.5
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 29.61
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "source": "builtin_hard",
+            "passed": true,
+            "tokens": 1468,
+            "finish_reason": "stop",
+            "elapsed_s": 9.49
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 32.74
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "source": "builtin_hard",
+            "passed": false,
+            "tokens": 3072,
+            "finish_reason": "length",
+            "elapsed_s": 34.51
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "domain": "agentic_code_debug",
+            "passed": true,
+            "tokens": 1569,
+            "finish_reason": "stop",
+            "elapsed_s": 14.95,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "domain": "agentic_loop_escape",
+            "passed": true,
+            "tokens": 134,
+            "finish_reason": "stop",
+            "elapsed_s": 2.48,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "domain": "agentic_toolcall_json",
+            "passed": true,
+            "tokens": 231,
+            "finish_reason": "stop",
+            "elapsed_s": 2.93,
+            "detail": "OK"
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "domain": "agentic_code_debug",
+            "passed": false,
+            "tokens": 2048,
+            "finish_reason": "length",
+            "elapsed_s": 18.41,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "domain": "agentic_code_debug",
+            "passed": true,
+            "tokens": 586,
+            "finish_reason": "stop",
+            "elapsed_s": 6.03,
+            "detail": ""
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "domain": "agentic_bypass_control",
+            "passed": true,
+            "tokens": 53,
+            "finish_reason": "stop",
+            "elapsed_s": 1.79,
+            "detail": "OK"
+          }
+        ]
+      },
+      "score_delta": 0.1666,
+      "token_delta_pct": -15.47,
+      "elapsed_s": 74.3
+    }
+  }
+}
