@@ -1,0 +1,62 @@
+{
+  "model_id": "flint-iq8r",
+  "profile": {
+    "model_id": "flint-iq8r",
+    "num_layers": 49,
+    "hidden_dim": 2048,
+    "median_h_norm": 2.667231321334839,
+    "norm_style": "pre_norm",
+    "peak_snr": 1.3920498888366777,
+    "cliff_frac": 0.9591836734693877,
+    "snr_width_frac": 0.25,
+    "h_norm_growth_ratio": 50.0,
+    "effective_rank_ratio": 0.1961,
+    "stock_trunc_rate": 0.25
+  },
+  "lgbm_warmstart": {
+    "alpha_rel": 0.012,
+    "window_width": 5,
+    "weighting": "snr2_norm",
+    "method": "shrinkage_lda",
+    "per_layer_norm_scale": true,
+    "predicted_mean": 0.791,
+    "predicted_std": 0.1925,
+    "ucb_score": 0.9354,
+    "band_center_offset": -0.05,
+    "cliff_guard_margin": 0.04,
+    "lda_shrinkage": 0.35,
+    "orthogonalize_control": false,
+    "token_pool": "think_start",
+    "steering_mode": "geodesic",
+    "gate_tau": 0.15,
+    "router_mode": "neural_multiview",
+    "router_layer_frac": 0.4,
+    "ood_threshold": 0.45,
+    "soft_blend_temp": 1.0,
+    "mezo_steps": 0
+  },
+  "fusion_layers": [
+    12,
+    19,
+    26
+  ],
+  "band_range": [
+    14,
+    18
+  ],
+  "lowdin_orth_err": 2e-07,
+  "ml_router_val_f1": 0.9634,
+  "ood_rank": 32,
+  "ood_max_orth_res": 0.36172,
+  "ood_max_sub_maha": 1.84325,
+  "value_head_backend": "lightgbm",
+  "artifacts": {
+    "universal_gguf": "/tmp/opencast_v05_10arch_packs/flint-iq8r/universal_dropin/flint-control-vector.gguf",
+    "cast_v3plus_gguf": "/tmp/opencast_v05_10arch_packs/flint-iq8r/cast_v3plus/flint-cast-v3plus.gguf",
+    "cast_v3plus_json": "/tmp/opencast_v05_10arch_packs/flint-iq8r/cast_v3plus/flint-cast-v3plus.json",
+    "cast_v3plus_cpp": "/tmp/opencast_v05_10arch_packs/flint-iq8r/cast_v3plus/cast_v3plus_runtime.h",
+    "ml_router_cpp": "/tmp/opencast_v05_10arch_packs/flint-iq8r/ml_router_8v/ml_router_gbdt.h",
+    "joint_router_cpp": "/tmp/opencast_v05_10arch_packs/flint-iq8r/joint_neural_bank/joint_neural_router.h",
+    "value_head_cpp": "/tmp/opencast_v05_10arch_packs/flint-iq8r/ttc_value_head/value_gbdt.h"
+  }
+}

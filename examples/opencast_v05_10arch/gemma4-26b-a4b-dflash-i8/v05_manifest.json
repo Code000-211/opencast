@@ -1,0 +1,62 @@
+{
+  "model_id": "gemma4-26b-a4b-dflash-i8",
+  "profile": {
+    "model_id": "gemma4-26b-a4b-dflash-i8",
+    "num_layers": 30,
+    "hidden_dim": 2816,
+    "median_h_norm": 93.14321899414062,
+    "norm_style": "post_norm_w",
+    "peak_snr": 1.134389198936526,
+    "cliff_frac": 0.6333333333333333,
+    "snr_width_frac": 0.25,
+    "h_norm_growth_ratio": 0.8624,
+    "effective_rank_ratio": 0.1453,
+    "stock_trunc_rate": 0.25
+  },
+  "lgbm_warmstart": {
+    "alpha_rel": 0.024,
+    "window_width": 4,
+    "weighting": "uniform",
+    "method": "shrinkage_lda",
+    "per_layer_norm_scale": true,
+    "predicted_mean": 0.7976,
+    "predicted_std": 0.1285,
+    "ucb_score": 0.894,
+    "band_center_offset": -0.05,
+    "cliff_guard_margin": 0.08,
+    "lda_shrinkage": 0.15,
+    "orthogonalize_control": true,
+    "token_pool": "last",
+    "steering_mode": "additive",
+    "gate_tau": 0.0,
+    "router_mode": "neural_multiview",
+    "router_layer_frac": 0.3,
+    "ood_threshold": 0.55,
+    "soft_blend_temp": 1.4,
+    "mezo_steps": 0
+  },
+  "fusion_layers": [
+    7,
+    12,
+    16
+  ],
+  "band_range": [
+    15,
+    18
+  ],
+  "lowdin_orth_err": 3e-07,
+  "ml_router_val_f1": 0.8606,
+  "ood_rank": 32,
+  "ood_max_orth_res": 0.21592,
+  "ood_max_sub_maha": 2.06235,
+  "value_head_backend": "lightgbm",
+  "artifacts": {
+    "universal_gguf": "/tmp/opencast_v05_10arch_packs/gemma4-26b-a4b-dflash-i8/universal_dropin/gemma4-control-vector.gguf",
+    "cast_v3plus_gguf": "/tmp/opencast_v05_10arch_packs/gemma4-26b-a4b-dflash-i8/cast_v3plus/gemma4-cast-v3plus.gguf",
+    "cast_v3plus_json": "/tmp/opencast_v05_10arch_packs/gemma4-26b-a4b-dflash-i8/cast_v3plus/gemma4-cast-v3plus.json",
+    "cast_v3plus_cpp": "/tmp/opencast_v05_10arch_packs/gemma4-26b-a4b-dflash-i8/cast_v3plus/cast_v3plus_runtime.h",
+    "ml_router_cpp": "/tmp/opencast_v05_10arch_packs/gemma4-26b-a4b-dflash-i8/ml_router_8v/ml_router_gbdt.h",
+    "joint_router_cpp": "/tmp/opencast_v05_10arch_packs/gemma4-26b-a4b-dflash-i8/joint_neural_bank/joint_neural_router.h",
+    "value_head_cpp": "/tmp/opencast_v05_10arch_packs/gemma4-26b-a4b-dflash-i8/ttc_value_head/value_gbdt.h"
+  }
+}

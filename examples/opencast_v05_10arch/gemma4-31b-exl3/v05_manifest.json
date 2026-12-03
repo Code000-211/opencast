@@ -1,0 +1,62 @@
+{
+  "model_id": "gemma4-31b-exl3",
+  "profile": {
+    "model_id": "gemma4-31b-exl3",
+    "num_layers": 60,
+    "hidden_dim": 5376,
+    "median_h_norm": 223.81951904296875,
+    "norm_style": "post_norm_w",
+    "peak_snr": 0.7435485782847817,
+    "cliff_frac": 0.8666666666666667,
+    "snr_width_frac": 0.25,
+    "h_norm_growth_ratio": 0.3904,
+    "effective_rank_ratio": 0.273,
+    "stock_trunc_rate": 0.25
+  },
+  "lgbm_warmstart": {
+    "alpha_rel": 0.03,
+    "window_width": 8,
+    "weighting": "uniform",
+    "method": "u_ca",
+    "per_layer_norm_scale": true,
+    "predicted_mean": 0.8085,
+    "predicted_std": 0.1492,
+    "ucb_score": 0.9204,
+    "band_center_offset": -0.1,
+    "cliff_guard_margin": 0.08,
+    "lda_shrinkage": 0.35,
+    "orthogonalize_control": true,
+    "token_pool": "mean_last4",
+    "steering_mode": "directional_ablation",
+    "gate_tau": 0.3,
+    "router_mode": "linear_probe",
+    "router_layer_frac": 0.4,
+    "ood_threshold": 0.35,
+    "soft_blend_temp": 1.0,
+    "mezo_steps": 16
+  },
+  "fusion_layers": [
+    15,
+    24,
+    32
+  ],
+  "band_range": [
+    25,
+    32
+  ],
+  "lowdin_orth_err": 2e-07,
+  "ml_router_val_f1": 0.4537,
+  "ood_rank": 32,
+  "ood_max_orth_res": 0.12874,
+  "ood_max_sub_maha": 2.18594,
+  "value_head_backend": "lightgbm",
+  "artifacts": {
+    "universal_gguf": "/tmp/opencast_v05_10arch_packs/gemma4-31b-exl3/universal_dropin/gemma4-control-vector.gguf",
+    "cast_v3plus_gguf": "/tmp/opencast_v05_10arch_packs/gemma4-31b-exl3/cast_v3plus/gemma4-cast-v3plus.gguf",
+    "cast_v3plus_json": "/tmp/opencast_v05_10arch_packs/gemma4-31b-exl3/cast_v3plus/gemma4-cast-v3plus.json",
+    "cast_v3plus_cpp": "/tmp/opencast_v05_10arch_packs/gemma4-31b-exl3/cast_v3plus/cast_v3plus_runtime.h",
+    "ml_router_cpp": "/tmp/opencast_v05_10arch_packs/gemma4-31b-exl3/ml_router_8v/ml_router_gbdt.h",
+    "joint_router_cpp": "/tmp/opencast_v05_10arch_packs/gemma4-31b-exl3/joint_neural_bank/joint_neural_router.h",
+    "value_head_cpp": "/tmp/opencast_v05_10arch_packs/gemma4-31b-exl3/ttc_value_head/value_gbdt.h"
+  }
+}

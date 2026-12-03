@@ -1,0 +1,99 @@
+{
+  "schema": "opencast.cast_v3plus.v1",
+  "mode": "cast",
+  "arch": "flint",
+  "base_model": "flint-iq8r",
+  "router_layer": 19,
+  "layer_range": [
+    14,
+    18
+  ],
+  "experts": [
+    "anti_overthink",
+    "code_rigor",
+    "anti_slop",
+    "concise_direct",
+    "step_by_step",
+    "factual_grounded",
+    "structured_format",
+    "creative_voice"
+  ],
+  "expert_scales": {
+    "anti_overthink": 0.012,
+    "code_rigor": 0.012,
+    "anti_slop": 0.012,
+    "concise_direct": 0.012,
+    "step_by_step": 0.012,
+    "factual_grounded": 0.012,
+    "structured_format": 0.012,
+    "creative_voice": 0.012
+  },
+  "route_map": {
+    "neutral_strict": [
+      -1,
+      -1,
+      -1
+    ],
+    "anti_overthink": [
+      -1,
+      0,
+      -1
+    ],
+    "code_rigor": [
+      -1,
+      0,
+      1
+    ],
+    "anti_slop": [
+      -1,
+      0,
+      2
+    ],
+    "concise_direct": [
+      -1,
+      0,
+      3
+    ],
+    "step_by_step": [
+      -1,
+      0,
+      4
+    ],
+    "factual_grounded": [
+      -1,
+      0,
+      5
+    ],
+    "structured_format": [
+      -1,
+      0,
+      6
+    ],
+    "creative_voice": [
+      -1,
+      0,
+      7
+    ]
+  },
+  "inject_mode": "geodesic",
+  "gate_tau": 0.15,
+  "think_ramp": {
+    "start_tokens": 384,
+    "end_tokens": 2048,
+    "answer_scale_mult": 1.0
+  },
+  "leaky_pid": {
+    "kp": 0.65,
+    "ki": 0.25,
+    "kd": 0.1,
+    "decay": 0.85,
+    "loop_threshold": 0.72,
+    "exit_logit_bias": 4.5
+  },
+  "rank32_ood": {
+    "rank": 32,
+    "max_orth_res": 0.36172,
+    "max_sub_maha": 1.84325
+  },
+  "content_sha256": "a88d199d428153062af369b9c58938b212eca8cdb057b5203406bb6c628f3a84"
+}

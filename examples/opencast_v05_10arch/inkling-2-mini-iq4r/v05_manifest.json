@@ -1,0 +1,62 @@
+{
+  "model_id": "inkling-2-mini-iq4r",
+  "profile": {
+    "model_id": "inkling-2-mini-iq4r",
+    "num_layers": 24,
+    "hidden_dim": 2304,
+    "median_h_norm": 87.78973007202148,
+    "norm_style": "pre_norm",
+    "peak_snr": 0.9545425548137506,
+    "cliff_frac": 0.75,
+    "snr_width_frac": 0.25,
+    "h_norm_growth_ratio": 0.6402,
+    "effective_rank_ratio": 0.202,
+    "stock_trunc_rate": 0.25
+  },
+  "lgbm_warmstart": {
+    "alpha_rel": 0.024,
+    "window_width": 4,
+    "weighting": "uniform",
+    "method": "shrinkage_lda",
+    "per_layer_norm_scale": true,
+    "predicted_mean": 0.7741,
+    "predicted_std": 0.2063,
+    "ucb_score": 0.9289,
+    "band_center_offset": -0.05,
+    "cliff_guard_margin": 0.08,
+    "lda_shrinkage": 0.15,
+    "orthogonalize_control": true,
+    "token_pool": "last",
+    "steering_mode": "additive",
+    "gate_tau": 0.0,
+    "router_mode": "neural_multiview",
+    "router_layer_frac": 0.3,
+    "ood_threshold": 0.55,
+    "soft_blend_temp": 1.4,
+    "mezo_steps": 0
+  },
+  "fusion_layers": [
+    6,
+    9,
+    13
+  ],
+  "band_range": [
+    11,
+    14
+  ],
+  "lowdin_orth_err": 1e-07,
+  "ml_router_val_f1": 0.8611,
+  "ood_rank": 32,
+  "ood_max_orth_res": 0.26506,
+  "ood_max_sub_maha": 2.12473,
+  "value_head_backend": "lightgbm",
+  "artifacts": {
+    "universal_gguf": "/tmp/opencast_v05_10arch_packs/inkling-2-mini-iq4r/universal_dropin/inkling2-control-vector.gguf",
+    "cast_v3plus_gguf": "/tmp/opencast_v05_10arch_packs/inkling-2-mini-iq4r/cast_v3plus/inkling2-cast-v3plus.gguf",
+    "cast_v3plus_json": "/tmp/opencast_v05_10arch_packs/inkling-2-mini-iq4r/cast_v3plus/inkling2-cast-v3plus.json",
+    "cast_v3plus_cpp": "/tmp/opencast_v05_10arch_packs/inkling-2-mini-iq4r/cast_v3plus/cast_v3plus_runtime.h",
+    "ml_router_cpp": "/tmp/opencast_v05_10arch_packs/inkling-2-mini-iq4r/ml_router_8v/ml_router_gbdt.h",
+    "joint_router_cpp": "/tmp/opencast_v05_10arch_packs/inkling-2-mini-iq4r/joint_neural_bank/joint_neural_router.h",
+    "value_head_cpp": "/tmp/opencast_v05_10arch_packs/inkling-2-mini-iq4r/ttc_value_head/value_gbdt.h"
+  }
+}
