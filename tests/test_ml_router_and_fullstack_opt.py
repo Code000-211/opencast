@@ -245,3 +245,23 @@ def test_compute_steering_utility_stock_relative():
     assert u_better["utility"] > 0.25
     assert u_ctrl_drop["utility"] < 0.0
     assert u_degen["utility"] < u_ctrl_drop["utility"]
+
+
+def test_physical_prefill_features_ranking_and_heldout_verifiers():
+    from opencast.optimize.meta_calibrator import compute_physical_prefill_features
+    from opencast.optimize.heldout_eval import verify_structured_probe, verify_factual_probe
+
+    rng = np.random.default_rng(11)
+    layers = {l: rng.standard_normal((24, 32)) * (1.0 + 0.2 * l) for l in range(12)}
+    pf = compute_physical_prefill_features(layers, stock_trunc_rate=0.25)
+    assert pf["h_norm_growth_ratio"] > 1.5
+    assert 0.0 < pf["effective_rank_ratio"] <= 1.0
+    assert pf["stock_trunc_rate"] == 0.25
+
+    opt = LightGBMAutoOptimizer(objective_mode="within_model_rank")
+    opt.fit()
+    assert len(opt._models) == opt.n_ensemble
+
+    assert verify_structured_probe('{"language": "Python", "typed": "dynamic", "year": 1991}', "json_keys:language,typed,year")
+    assert verify_structured_probe("| A | B |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n| 5 | 6 |", "md_table_rows:3")
+    assert verify_factual_probe("IPv4 uses 32 bits and IPv6 uses 128 bits.", ["32", "128"])

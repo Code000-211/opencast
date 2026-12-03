@@ -23,6 +23,66 @@ class ModelPrefillProfile:
     norm_style: str  # "pre_norm" | "post_norm_w" | "post_norm_1pw"
     peak_snr: float = 0.70
     cliff_frac: float = 0.87
+    # Physical prefill-only generalization features (v0.4.2)
+    snr_width_frac: float = 0.25
+    h_norm_growth_ratio: float = 2.0
+    effective_rank_ratio: float = 0.35
+    stock_trunc_rate: float = 0.20
+
+
+def compute_physical_prefill_features(
+    all_layers: dict[int, np.ndarray],
+    snr_by_layer: dict[int, float] | None = None,
+    stock_trunc_rate: float = 0.20,
+) -> dict[str, float]:
+    """Extract architecture-agnostic physical prefill features from tapped hidden states."""
+    lids = sorted(all_layers.keys())
+    if not lids:
+        return {
+            "snr_width_frac": 0.25,
+            "h_norm_growth_ratio": 2.0,
+            "effective_rank_ratio": 0.35,
+            "stock_trunc_rate": float(stock_trunc_rate),
+        }
+
+    # 1. h_norm_growth_ratio: late-quartile median norm / early-quartile median norm
+    norms = [float(np.median(np.linalg.norm(all_layers[l], axis=1))) for l in lids]
+    q = max(1, len(norms) // 4)
+    early_n = max(1e-4, float(np.median(norms[:q])))
+    late_n = float(np.median(norms[-q:]))
+    growth = float(np.clip(late_n / early_n, 0.1, 50.0))
+
+    # 2. effective_rank_ratio on mid-depth layer via SVD spectral entropy
+    mid_l = lids[len(lids) // 2]
+    X = np.asarray(all_layers[mid_l], dtype=np.float64)
+    X = X - np.mean(X, axis=0, keepdims=True)
+    sv = np.linalg.svd(X, compute_uv=False)
+    sv2 = sv * sv
+    total_var = float(np.sum(sv2))
+    if total_var > 1e-12 and len(sv2) > 1:
+        p = np.maximum(sv2 / total_var, 1e-12)
+        eff_rank = float(np.exp(-np.sum(p * np.log(p))))
+        eff_ratio = float(np.clip(eff_rank / len(sv2), 0.01, 1.0))
+    else:
+        eff_ratio = 0.35
+
+    # 3. snr_width_frac: fraction of layers with SNR >= 0.5 * peak_snr
+    if snr_by_layer:
+        vals = [float(v) for v in snr_by_layer.values()]
+        pk = max(vals) if vals else 0.0
+        if pk > 1e-6:
+            snr_w = float(sum(1 for v in vals if v >= 0.5 * pk) / max(1, len(vals)))
+        else:
+            snr_w = 0.25
+    else:
+        snr_w = 0.25
+
+    return {
+        "snr_width_frac": round(snr_w, 4),
+        "h_norm_growth_ratio": round(growth, 4),
+        "effective_rank_ratio": round(eff_ratio, 4),
+        "stock_trunc_rate": round(float(stock_trunc_rate), 4),
+    }
 
 
 @dataclass(frozen=True)

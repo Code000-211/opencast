@@ -29,13 +29,17 @@ STEERING_MODE_TO_ID = {"additive": 0.0, "geodesic": 1.0, "directional_ablation":
 ROUTER_MODE_TO_ID = {"linear_probe": 0.0, "multilayer_fusion": 1.0, "neural_multiview": 2.0, "ml_lgbm": 3.0}
 
 FEATURE_NAMES = [
-    # Model prefill profile (6)
+    # Model prefill profile (10: 6 structural + 4 physical)
     "log2_layers",
     "log2_hidden",
     "log10_h_norm",
     "norm_style_id",
     "peak_snr",
     "cliff_frac",
+    "snr_width_frac",
+    "log10_h_norm_growth",
+    "effective_rank_ratio",
+    "stock_trunc_rate",
     # Core steering band & scale (5)
     "alpha_rel",
     "window_frac",
@@ -180,6 +184,10 @@ def _encode_trial(
         NORM_STYLE_TO_ID.get(profile.norm_style, 0.0),
         float(profile.peak_snr),
         float(profile.cliff_frac),
+        float(getattr(profile, "snr_width_frac", 0.25)),
+        np.log10(max(0.1, float(getattr(profile, "h_norm_growth_ratio", 2.0)))),
+        float(getattr(profile, "effective_rank_ratio", 0.35)),
+        float(getattr(profile, "stock_trunc_rate", 0.20)),
         float(alpha_rel),
         float(window_frac),
         float(band_center_offset),
@@ -209,18 +217,51 @@ class LightGBMAutoOptimizer:
         trials: list[SweepTrialRecord] | None = None,
         n_ensemble: int = 5,
         kappa: float = 0.75,
+        objective_mode: str = "within_model_rank",
     ):
         self.trials: list[SweepTrialRecord] = list(trials) if trials is not None else list(BUILTIN_SWEEP_TRIALS)
         self.n_ensemble = max(1, int(n_ensemble))
         self.kappa = float(kappa)
+        self.objective_mode = str(objective_mode)  # "within_model_rank" | "lambdarank" | "regression"
         self.backend: str = "unfitted"
         self._models: list[Any] = []
 
     def add_trial(self, trial: SweepTrialRecord) -> None:
         self.trials.append(trial)
 
+    def _compute_targets(self) -> tuple[np.ndarray, list[int]]:
+        """Compute scale-invariant within-model ranking targets (or raw regression targets)."""
+        raw_y = np.array([
+            t.pareto_score if t.passed_control_gate else min(t.pareto_score, -0.15)
+            for t in self.trials
+        ], dtype=np.float64)
+        if self.objective_mode == "regression":
+            return raw_y, []
+
+        # Group indices by model_id for scale-invariant within-model normalization
+        by_model: dict[str, list[int]] = {}
+        for i, t in enumerate(self.trials):
+            by_model.setdefault(t.profile.model_id, []).append(i)
+
+        norm_y = np.zeros_like(raw_y)
+        groups: list[int] = []
+        for mid, idxs in by_model.items():
+            vals = raw_y[idxs]
+            groups.append(len(idxs))
+            if len(idxs) == 1:
+                norm_y[idxs[0]] = 0.5 if vals[0] >= 0.0 else 0.0
+                continue
+            # Blend percentile rank [0,1] + within-model min-max [0,1] for smooth tie-preserving order
+            order = np.argsort(vals)
+            ranks = np.empty_like(vals)
+            ranks[order] = np.linspace(0.0, 1.0, len(vals))
+            span = float(np.max(vals) - np.min(vals))
+            mm = (vals - float(np.min(vals))) / span if span > 1e-6 else np.full_like(vals, 0.5)
+            norm_y[idxs] = 0.5 * ranks + 0.5 * mm
+        return norm_y, groups
+
     def fit(self, seed: int = 42) -> str:
-        """Fit the bagged LightGBM regressor ensemble on all recorded trials."""
+        """Fit the bagged LightGBM regressor/ranker ensemble on all recorded trials."""
         X = np.stack([
             _encode_trial(
                 t.profile, t.alpha_rel, t.window_frac, t.weighting, t.prefill_kl,
@@ -240,10 +281,7 @@ class LightGBMAutoOptimizer:
             )
             for t in self.trials
         ], axis=0)
-        y = np.array([
-            t.pareto_score if t.passed_control_gate else min(t.pareto_score, -0.15)
-            for t in self.trials
-        ], dtype=np.float64)
+        y, _ = self._compute_targets()
         N = X.shape[0]
         rng = np.random.default_rng(seed)
         self._models = []
@@ -251,26 +289,59 @@ class LightGBMAutoOptimizer:
         try:
             import lightgbm as lgb
 
-            for m in range(self.n_ensemble):
-                idx = rng.integers(0, N, size=N) if N >= 8 else np.arange(N)
-                dtrain = lgb.Dataset(X[idx], label=y[idx], feature_name=FEATURE_NAMES)
-                booster = lgb.train(
-                    {
-                        "objective": "regression",
-                        "learning_rate": 0.12,
-                        "max_depth": 4,
-                        "num_leaves": 11,
-                        "min_data_in_leaf": 2,
-                        "lambda_l2": 1.0,
-                        "subsample_for_bin": max(20, N),
-                        "verbose": -1,
-                        "seed": seed + m,
-                    },
-                    dtrain,
-                    num_boost_round=30,
-                )
-                self._models.append(booster)
-            self.backend = "lightgbm"
+            if self.objective_mode == "lambdarank" and N >= 8:
+                # Reorder X, y contiguously by model_id for LightGBM lambdarank groups
+                by_model: dict[str, list[int]] = {}
+                for i, t in enumerate(self.trials):
+                    by_model.setdefault(t.profile.model_id, []).append(i)
+                mids = list(by_model.keys())
+                for m in range(self.n_ensemble):
+                    # Bootstrap models (groups) for calibrated cross-model epistemic uncertainty
+                    sampled_mids = [mids[int(k)] for k in rng.integers(0, len(mids), size=len(mids))]
+                    g_idx, g_sizes = [], []
+                    for mid in sampled_mids:
+                        g_idx.extend(by_model[mid])
+                        g_sizes.append(len(by_model[mid]))
+                    y_int = np.clip(np.round(y[g_idx] * 4.0), 0, 4).astype(np.int32)
+                    dtrain = lgb.Dataset(X[g_idx], label=y_int, group=g_sizes, feature_name=FEATURE_NAMES)
+                    booster = lgb.train(
+                        {
+                            "objective": "lambdarank",
+                            "metric": "ndcg",
+                            "learning_rate": 0.10,
+                            "max_depth": 4,
+                            "num_leaves": 11,
+                            "min_data_in_leaf": 2,
+                            "lambda_l2": 1.5,
+                            "verbose": -1,
+                            "seed": seed + m,
+                        },
+                        dtrain,
+                        num_boost_round=30,
+                    )
+                    self._models.append(booster)
+                self.backend = "lightgbm_lambdarank"
+            else:
+                for m in range(self.n_ensemble):
+                    idx = rng.integers(0, N, size=N) if N >= 8 else np.arange(N)
+                    dtrain = lgb.Dataset(X[idx], label=y[idx], feature_name=FEATURE_NAMES)
+                    booster = lgb.train(
+                        {
+                            "objective": "regression",
+                            "learning_rate": 0.12,
+                            "max_depth": 4,
+                            "num_leaves": 11,
+                            "min_data_in_leaf": 2,
+                            "lambda_l2": 1.0,
+                            "subsample_for_bin": max(20, N),
+                            "verbose": -1,
+                            "seed": seed + m,
+                        },
+                        dtrain,
+                        num_boost_round=30,
+                    )
+                    self._models.append(booster)
+                self.backend = "lightgbm"
         except ImportError:
             for m in range(self.n_ensemble):
                 idx = rng.integers(0, N, size=N) if N >= 8 else np.arange(N)
@@ -283,7 +354,7 @@ class LightGBMAutoOptimizer:
         if not self._models:
             self.fit()
         preds = []
-        if self.backend == "lightgbm":
+        if self.backend.startswith("lightgbm"):
             for booster in self._models:
                 preds.append(np.asarray(booster.predict(X_cand), dtype=np.float64))
         else:
