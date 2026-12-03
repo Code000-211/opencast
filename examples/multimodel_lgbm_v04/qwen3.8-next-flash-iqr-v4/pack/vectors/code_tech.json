@@ -1,0 +1,42 @@
+{
+  "mode": "add",
+  "scale": 0.073,
+  "alpha_rel": 0.025,
+  "dtheta_max": 0.025,
+  "layer_range": [
+    27,
+    32
+  ],
+  "opencast_universal": {
+    "recipe": "code_rigor",
+    "arch": "qwen4exp",
+    "method": "u_ca",
+    "mode": "add",
+    "alpha_rel": 0.025,
+    "weighting": "uniform",
+    "router_layer": 29,
+    "inject_range": [
+      27,
+      32
+    ],
+    "band_avg_paired_snr": 0.4983,
+    "band_median_h_norm": 2.92,
+    "cliff_layer": 45,
+    "outlier_layers": [
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+    ]
+  },
+  "content_sha256": "a99dd9aa52f734644b3e1685181067d3f867c012737dd4d61f4c329b6af65829",
+  "pack_orthogonalized": "lowdin"
+}

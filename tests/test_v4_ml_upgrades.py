@@ -215,3 +215,27 @@ int main() {{
     r_res = subprocess.run([str(bin_p)], capture_output=True, text=True, check=True)
     cpp_score = float(r_res.stdout.strip())
     assert abs(cpp_score - py_score) < 1e-5, f"C++ GBDT mismatch: {cpp_score} vs {py_score}"
+
+
+def test_v4_7_lgbm_surrogate_auto_optimizer(tmp_path: Path):
+    from opencast.optimize.lgbm_optimizer import LightGBMAutoOptimizer, SweepTrialRecord
+
+    opt = LightGBMAutoOptimizer()
+    backend = opt.fit(seed=42)
+    assert backend in ("lightgbm", "numpy_rbf_fallback")
+
+    # Suggest top-3 configs for an unseen Qwen3.6-35B-A3B model
+    qwen_prof = ModelPrefillProfile(
+        model_id="StillDeadcode/qwen3.6-35b-a3b-fp8",
+        num_layers=40, hidden_dim=2048, median_h_norm=85.0, norm_style="pre_norm", peak_snr=0.76,
+    )
+    sugs = opt.suggest(qwen_prof, top_k=3)
+    assert len(sugs) == 3
+    assert sugs[0].ucb_score >= sugs[1].ucb_score >= sugs[2].ucb_score
+    assert 0.015 <= sugs[0].alpha_rel <= 0.045
+
+    # Online update + JSONL DB roundtrip
+    opt.add_trial(SweepTrialRecord(qwen_prof, sugs[0].alpha_rel, sugs[0].window_width / 40.0, sugs[0].weighting, 0.14, 0.88, True))
+    db_p = opt.save_db(tmp_path / "trials.jsonl")
+    loaded = LightGBMAutoOptimizer.load_db(db_p)
+    assert len(loaded.trials) == len(opt.trials)

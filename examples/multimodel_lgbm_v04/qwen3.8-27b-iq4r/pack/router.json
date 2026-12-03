@@ -1,0 +1,63 @@
+{
+  "schema": "opencast.router_pack.v2",
+  "arch": "qwen35",
+  "base_model": "qwen3.8-27b-iq4r",
+  "router_layer": 22,
+  "router_layers": [
+    22
+  ],
+  "route_names": [
+    "code_tech",
+    "deep_reasoning",
+    "general_qa",
+    "prose"
+  ],
+  "routing_mode": "soft",
+  "orthogonalize": "lowdin",
+  "min_margin": 0.05,
+  "fallback_route": "general_qa",
+  "loo_accuracy": 1.0,
+  "per_route_loo": {
+    "code_tech": 1.0,
+    "deep_reasoning": 1.0,
+    "general_qa": 1.0,
+    "prose": 1.0
+  },
+  "ood_thresholds": {
+    "min_proto_cos": 0.7334,
+    "max_d_perp": 0.25,
+    "max_norm_entropy": 0.65
+  },
+  "cosine_conflict_matrix": {
+    "code_tech__vs__deep_reasoning": 0.2349,
+    "code_tech__vs__prose": 0.0188,
+    "deep_reasoning__vs__prose": 0.2978
+  },
+  "router_weights_file": "router_weights.npz",
+  "router_weights_sha256": "b87fa267b22e7e1f4b56a69d224c918a63edf966449cfb303347e84f5a00873f",
+  "routes": {
+    "code_tech": {
+      "action": "steer",
+      "gguf": "vectors/code_tech.gguf",
+      "sidecar": "vectors/code_tech.json",
+      "sha256": "038bd054baee8c3f42bb4d0a402645784a040c9a3cce73806b052eee9c9a466c"
+    },
+    "deep_reasoning": {
+      "action": "steer",
+      "gguf": "vectors/deep_reasoning.gguf",
+      "sidecar": "vectors/deep_reasoning.json",
+      "sha256": "ac2039b382947027d2893bb3462a30628a6a721357a6388237b9c5016603994c"
+    },
+    "general_qa": {
+      "action": "bypass",
+      "gguf": null,
+      "sha256": null
+    },
+    "prose": {
+      "action": "steer",
+      "gguf": "vectors/prose.gguf",
+      "sidecar": "vectors/prose.json",
+      "sha256": "dac64511a77ebf95f3859a0a3fc1b5e7c78af0ee4a35d35ae16785112df5b98a"
+    }
+  }
+}
