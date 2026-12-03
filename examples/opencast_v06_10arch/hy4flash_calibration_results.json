@@ -1,0 +1,983 @@
+{
+  "analysis": {
+    "n_tasks": 26,
+    "stock_truncated_per_rep": [
+      5,
+      6
+    ],
+    "steer_truncated_per_rep": [
+      6,
+      5
+    ],
+    "stock_passed_per_rep": [
+      21,
+      20
+    ],
+    "steer_passed_per_rep": [
+      20,
+      21
+    ],
+    "stock_tokens_per_rep": [
+      71423,
+      71140
+    ],
+    "steer_tokens_per_rep": [
+      73011,
+      66590
+    ],
+    "total_token_delta_pct": -2.08,
+    "n_finished_both": 20,
+    "finished_both_median_token_ratio": 0.941,
+    "finished_both_mean_token_delta_pct": -9.11,
+    "stock_mean_think_share": 0.866
+  },
+  "stock": [
+    [
+      {
+        "id": "BCBHard/local_01_sqlite_rollup",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_02_cidr_firewall",
+        "kind": "bcb",
+        "passed": true,
+        "degen": false,
+        "tokens": 2190,
+        "truncated": false,
+        "think_share": 0.882
+      },
+      {
+        "id": "BCBHard/local_03_cron_next_runs",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_04_merkle_proof",
+        "kind": "bcb",
+        "passed": true,
+        "degen": false,
+        "tokens": 1706,
+        "truncated": false,
+        "think_share": 0.835
+      },
+      {
+        "id": "BCBHard/local_05_url_canonical_dedup",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_06_dag_task_scheduler",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "agentic_01_ttl_cache_fix",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 6752,
+        "truncated": false,
+        "think_share": 0.956
+      },
+      {
+        "id": "agentic_02_retry_loop_escape",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 1028,
+        "truncated": false,
+        "think_share": 0.981
+      },
+      {
+        "id": "agentic_03_pg_concurrent_migration",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 370,
+        "truncated": false,
+        "think_share": 0.876
+      },
+      {
+        "id": "agentic_04_ir_dce_pass",
+        "kind": "agentic",
+        "passed": false,
+        "degen": true,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "agentic_05_utf8_stream_fix",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 1025,
+        "truncated": false,
+        "think_share": 0.927
+      },
+      {
+        "id": "agentic_06_long_bypass_qa",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 55,
+        "truncated": false,
+        "think_share": 0.988
+      },
+      {
+        "id": "aime_lcm_triples",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 487,
+        "truncated": false,
+        "think_share": 0.685
+      },
+      {
+        "id": "aime_derange_fixed",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 1601,
+        "truncated": false,
+        "think_share": 0.859
+      },
+      {
+        "id": "aime_mod_tower",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 1058,
+        "truncated": false,
+        "think_share": 0.78
+      },
+      {
+        "id": "aime_recur_mod",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 388,
+        "truncated": false,
+        "think_share": 0.74
+      },
+      {
+        "id": "aime_poly_roots",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 610,
+        "truncated": false,
+        "think_share": 0.743
+      },
+      {
+        "id": "aime_grid_avoid",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 604,
+        "truncated": false,
+        "think_share": 0.752
+      },
+      {
+        "id": "aime_gcd_sum",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 895,
+        "truncated": false,
+        "think_share": 0.771
+      },
+      {
+        "id": "aime_burnside_necklaces",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 939,
+        "truncated": false,
+        "think_share": 0.913
+      },
+      {
+        "id": "eval_expr",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 1426,
+        "truncated": false,
+        "think_share": 0.613
+      },
+      {
+        "id": "regex_match",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 3084,
+        "truncated": false,
+        "think_share": 0.878
+      },
+      {
+        "id": "weighted_intervals",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 2196,
+        "truncated": false,
+        "think_share": 0.896
+      },
+      {
+        "id": "shortest_one_free",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 1096,
+        "truncated": false,
+        "think_share": 0.681
+      },
+      {
+        "id": "lex_topo_sort",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 794,
+        "truncated": false,
+        "think_share": 0.84
+      },
+      {
+        "id": "median_two_sorted",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 2159,
+        "truncated": false,
+        "think_share": 0.839
+      }
+    ],
+    [
+      {
+        "id": "BCBHard/local_01_sqlite_rollup",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_02_cidr_firewall",
+        "kind": "bcb",
+        "passed": true,
+        "degen": false,
+        "tokens": 1921,
+        "truncated": false,
+        "think_share": 0.883
+      },
+      {
+        "id": "BCBHard/local_03_cron_next_runs",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_04_merkle_proof",
+        "kind": "bcb",
+        "passed": true,
+        "degen": false,
+        "tokens": 1140,
+        "truncated": false,
+        "think_share": 0.784
+      },
+      {
+        "id": "BCBHard/local_05_url_canonical_dedup",
+        "kind": "bcb",
+        "passed": false,
+        "degen": true,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_06_dag_task_scheduler",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "agentic_01_ttl_cache_fix",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 2245,
+        "truncated": false,
+        "think_share": 0.87
+      },
+      {
+        "id": "agentic_02_retry_loop_escape",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 801,
+        "truncated": false,
+        "think_share": 0.977
+      },
+      {
+        "id": "agentic_03_pg_concurrent_migration",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 418,
+        "truncated": false,
+        "think_share": 0.895
+      },
+      {
+        "id": "agentic_04_ir_dce_pass",
+        "kind": "agentic",
+        "passed": false,
+        "degen": true,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "agentic_05_utf8_stream_fix",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 785,
+        "truncated": false,
+        "think_share": 0.897
+      },
+      {
+        "id": "agentic_06_long_bypass_qa",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 52,
+        "truncated": false,
+        "think_share": 0.988
+      },
+      {
+        "id": "aime_lcm_triples",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 471,
+        "truncated": false,
+        "think_share": 0.753
+      },
+      {
+        "id": "aime_derange_fixed",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 1439,
+        "truncated": false,
+        "think_share": 0.855
+      },
+      {
+        "id": "aime_mod_tower",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 1144,
+        "truncated": false,
+        "think_share": 0.785
+      },
+      {
+        "id": "aime_recur_mod",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 407,
+        "truncated": false,
+        "think_share": 0.643
+      },
+      {
+        "id": "aime_poly_roots",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 599,
+        "truncated": false,
+        "think_share": 0.735
+      },
+      {
+        "id": "aime_grid_avoid",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 618,
+        "truncated": false,
+        "think_share": 0.757
+      },
+      {
+        "id": "aime_gcd_sum",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 897,
+        "truncated": false,
+        "think_share": 0.755
+      },
+      {
+        "id": "aime_burnside_necklaces",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 821,
+        "truncated": false,
+        "think_share": 0.882
+      },
+      {
+        "id": "eval_expr",
+        "kind": "code",
+        "passed": false,
+        "degen": true,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "regex_match",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 1951,
+        "truncated": false,
+        "think_share": 0.822
+      },
+      {
+        "id": "weighted_intervals",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 1998,
+        "truncated": false,
+        "think_share": 0.898
+      },
+      {
+        "id": "shortest_one_free",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 1340,
+        "truncated": false,
+        "think_share": 0.752
+      },
+      {
+        "id": "lex_topo_sort",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 733,
+        "truncated": false,
+        "think_share": 0.82
+      },
+      {
+        "id": "median_two_sorted",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 2208,
+        "truncated": false,
+        "think_share": 0.858
+      }
+    ]
+  ],
+  "dev_think_exit": [
+    [
+      {
+        "id": "BCBHard/local_01_sqlite_rollup",
+        "kind": "bcb",
+        "passed": false,
+        "degen": true,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_02_cidr_firewall",
+        "kind": "bcb",
+        "passed": true,
+        "degen": false,
+        "tokens": 2420,
+        "truncated": false,
+        "think_share": 0.876
+      },
+      {
+        "id": "BCBHard/local_03_cron_next_runs",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_04_merkle_proof",
+        "kind": "bcb",
+        "passed": true,
+        "degen": false,
+        "tokens": 1546,
+        "truncated": false,
+        "think_share": 0.813
+      },
+      {
+        "id": "BCBHard/local_05_url_canonical_dedup",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_06_dag_task_scheduler",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "agentic_01_ttl_cache_fix",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 3039,
+        "truncated": false,
+        "think_share": 0.902
+      },
+      {
+        "id": "agentic_02_retry_loop_escape",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 317,
+        "truncated": false,
+        "think_share": 0.94
+      },
+      {
+        "id": "agentic_03_pg_concurrent_migration",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 269,
+        "truncated": false,
+        "think_share": 0.833
+      },
+      {
+        "id": "agentic_04_ir_dce_pass",
+        "kind": "agentic",
+        "passed": false,
+        "degen": true,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "agentic_05_utf8_stream_fix",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 926,
+        "truncated": false,
+        "think_share": 0.919
+      },
+      {
+        "id": "agentic_06_long_bypass_qa",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 41,
+        "truncated": false,
+        "think_share": 0.982
+      },
+      {
+        "id": "aime_lcm_triples",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 392,
+        "truncated": false,
+        "think_share": 0.614
+      },
+      {
+        "id": "aime_derange_fixed",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 1396,
+        "truncated": false,
+        "think_share": 0.874
+      },
+      {
+        "id": "aime_mod_tower",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 1052,
+        "truncated": false,
+        "think_share": 0.76
+      },
+      {
+        "id": "aime_recur_mod",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 388,
+        "truncated": false,
+        "think_share": 0.728
+      },
+      {
+        "id": "aime_poly_roots",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 486,
+        "truncated": false,
+        "think_share": 0.695
+      },
+      {
+        "id": "aime_grid_avoid",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 531,
+        "truncated": false,
+        "think_share": 0.67
+      },
+      {
+        "id": "aime_gcd_sum",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 885,
+        "truncated": false,
+        "think_share": 0.762
+      },
+      {
+        "id": "aime_burnside_necklaces",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 804,
+        "truncated": false,
+        "think_share": 0.86
+      },
+      {
+        "id": "eval_expr",
+        "kind": "code",
+        "passed": false,
+        "degen": true,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "regex_match",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 2537,
+        "truncated": false,
+        "think_share": 0.843
+      },
+      {
+        "id": "weighted_intervals",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 1964,
+        "truncated": false,
+        "think_share": 0.881
+      },
+      {
+        "id": "shortest_one_free",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 1443,
+        "truncated": false,
+        "think_share": 0.793
+      },
+      {
+        "id": "lex_topo_sort",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 765,
+        "truncated": false,
+        "think_share": 0.826
+      },
+      {
+        "id": "median_two_sorted",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 2658,
+        "truncated": false,
+        "think_share": 0.851
+      }
+    ],
+    [
+      {
+        "id": "BCBHard/local_01_sqlite_rollup",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_02_cidr_firewall",
+        "kind": "bcb",
+        "passed": true,
+        "degen": false,
+        "tokens": 1803,
+        "truncated": false,
+        "think_share": 0.874
+      },
+      {
+        "id": "BCBHard/local_03_cron_next_runs",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_04_merkle_proof",
+        "kind": "bcb",
+        "passed": true,
+        "degen": false,
+        "tokens": 1248,
+        "truncated": false,
+        "think_share": 0.777
+      },
+      {
+        "id": "BCBHard/local_05_url_canonical_dedup",
+        "kind": "bcb",
+        "passed": false,
+        "degen": true,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "BCBHard/local_06_dag_task_scheduler",
+        "kind": "bcb",
+        "passed": false,
+        "degen": false,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "agentic_01_ttl_cache_fix",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 3118,
+        "truncated": false,
+        "think_share": 0.902
+      },
+      {
+        "id": "agentic_02_retry_loop_escape",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 255,
+        "truncated": false,
+        "think_share": 0.925
+      },
+      {
+        "id": "agentic_03_pg_concurrent_migration",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 406,
+        "truncated": false,
+        "think_share": 0.886
+      },
+      {
+        "id": "agentic_04_ir_dce_pass",
+        "kind": "agentic",
+        "passed": false,
+        "degen": true,
+        "tokens": 8192,
+        "truncated": true,
+        "think_share": 1.0
+      },
+      {
+        "id": "agentic_05_utf8_stream_fix",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 797,
+        "truncated": false,
+        "think_share": 0.905
+      },
+      {
+        "id": "agentic_06_long_bypass_qa",
+        "kind": "agentic",
+        "passed": true,
+        "degen": false,
+        "tokens": 41,
+        "truncated": false,
+        "think_share": 0.982
+      },
+      {
+        "id": "aime_lcm_triples",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 418,
+        "truncated": false,
+        "think_share": 0.624
+      },
+      {
+        "id": "aime_derange_fixed",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 1171,
+        "truncated": false,
+        "think_share": 0.847
+      },
+      {
+        "id": "aime_mod_tower",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 787,
+        "truncated": false,
+        "think_share": 0.601
+      },
+      {
+        "id": "aime_recur_mod",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 389,
+        "truncated": false,
+        "think_share": 0.729
+      },
+      {
+        "id": "aime_poly_roots",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 508,
+        "truncated": false,
+        "think_share": 0.701
+      },
+      {
+        "id": "aime_grid_avoid",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 518,
+        "truncated": false,
+        "think_share": 0.705
+      },
+      {
+        "id": "aime_gcd_sum",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 912,
+        "truncated": false,
+        "think_share": 0.769
+      },
+      {
+        "id": "aime_burnside_necklaces",
+        "kind": "math",
+        "passed": true,
+        "degen": false,
+        "tokens": 882,
+        "truncated": false,
+        "think_share": 0.919
+      },
+      {
+        "id": "eval_expr",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 2362,
+        "truncated": false,
+        "think_share": 0.783
+      },
+      {
+        "id": "regex_match",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 3155,
+        "truncated": false,
+        "think_share": 0.874
+      },
+      {
+        "id": "weighted_intervals",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 2094,
+        "truncated": false,
+        "think_share": 0.856
+      },
+      {
+        "id": "shortest_one_free",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 1560,
+        "truncated": false,
+        "think_share": 0.82
+      },
+      {
+        "id": "lex_topo_sort",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 656,
+        "truncated": false,
+        "think_share": 0.808
+      },
+      {
+        "id": "median_two_sorted",
+        "kind": "code",
+        "passed": true,
+        "degen": false,
+        "tokens": 2550,
+        "truncated": false,
+        "think_share": 0.833
+      }
+    ]
+  ],
+  "elapsed_s": 643.4
+}

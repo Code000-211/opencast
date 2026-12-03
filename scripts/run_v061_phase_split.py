@@ -142,6 +142,7 @@ def chat(port: int, prompt: str, max_tokens: int, logprobs: bool = False) -> dic
         "text": (f"<think>\n{reasoning}\n</think>\n{content}" if reasoning else content),
         "tokens": int((d.get("usage") or {}).get("completion_tokens", 0)),
         "ids": ids,
+        "finish_reason": ch.get("finish_reason", ""),
     }
 
 
