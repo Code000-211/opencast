@@ -1,0 +1,49 @@
+{
+  "schema": "opencast.ml_router.v1",
+  "route_names": [
+    "anti_overthink",
+    "code_rigor",
+    "anti_slop",
+    "concise_direct",
+    "step_by_step",
+    "factual_grounded",
+    "structured_format",
+    "creative_voice"
+  ],
+  "router_layers": [
+    10
+  ],
+  "d_pca": 24,
+  "ood_max_z": 2.5581294412158972,
+  "backend": "lightgbm",
+  "threshold": 0.45,
+  "soft_blend_temp": 1.0,
+  "model_files": [
+    "ml_router_lgb_0_anti_overthink.txt",
+    "ml_router_lgb_1_code_rigor.txt",
+    "ml_router_lgb_2_anti_slop.txt",
+    "ml_router_lgb_3_concise_direct.txt",
+    "ml_router_lgb_4_step_by_step.txt",
+    "ml_router_lgb_5_factual_grounded.txt",
+    "ml_router_lgb_6_structured_format.txt",
+    "ml_router_lgb_7_creative_voice.txt"
+  ],
+  "metrics": {
+    "val_macro_f1": 0.7696,
+    "val_exact_match": 0.5,
+    "val_per_route_f1": {
+      "anti_overthink": 1.0,
+      "code_rigor": 0.8889,
+      "anti_slop": 0.8,
+      "concise_direct": 0.4444,
+      "step_by_step": 0.5,
+      "factual_grounded": 1.0,
+      "structured_format": 0.6667,
+      "creative_voice": 0.8571
+    },
+    "val_bypass_specificity": 1.0,
+    "backend": "lightgbm",
+    "n_train": 96,
+    "n_val": 24
+  }
+}
