@@ -16,6 +16,17 @@ from pathlib import Path
 
 CANONICAL_ROUTES = ("anti_overthink", "code_rigor", "anti_slop")
 
+EXTENDED_8_ROUTES = (
+    "anti_overthink",     # 0: concise mathematical / logical reasoning without loops
+    "code_rigor",         # 1: strict, tested, bug-free code engineering
+    "anti_slop",          # 2: crisp technical prose without AI filler or clichés
+    "concise_direct",     # 3: terse direct answers without rambling
+    "step_by_step",       # 4: structured deep multi-step analysis & derivation
+    "factual_grounded",   # 5: high factuality, honest uncertainty, zero fabrication
+    "structured_format",  # 6: strict JSON / table / schema / instruction compliance
+    "creative_voice",     # 7: vivid, original literary / creative expression
+)
+
 
 @dataclass(frozen=True)
 class MultiLabelExample:
@@ -164,12 +175,15 @@ _LONG_CONTEXT_FILLERS = [
 
 
 def generate_multilabel_dataset(route_names: tuple[str, ...] = CANONICAL_ROUTES) -> list[MultiLabelExample]:
-    """Generate a deterministic ~280-example multi-label + long-context + OOD dataset.
+    """Generate a deterministic multi-label + long-context + OOD dataset.
 
-    Label order matches `CANONICAL_ROUTES = ("anti_overthink", "code_rigor", "anti_slop")`.
+    Supports both `CANONICAL_ROUTES` (3-vector) and `EXTENDED_8_ROUTES` (8-vector).
     """
-    if tuple(route_names) != CANONICAL_ROUTES:
-        raise ValueError(f"Built-in generator expects {CANONICAL_ROUTES}, got {route_names}")
+    rt = tuple(route_names)
+    if rt == EXTENDED_8_ROUTES:
+        return generate_multilabel_dataset_8v()
+    if rt != CANONICAL_ROUTES:
+        raise ValueError(f"Built-in generator expects {CANONICAL_ROUTES} or {EXTENDED_8_ROUTES}, got {route_names}")
 
     out: list[MultiLabelExample] = []
 
@@ -266,3 +280,248 @@ def load_multilabel_jsonl(path: str | Path) -> list[MultiLabelExample]:
             category=str(obj.get("category", "custom")),
         ))
     return out
+
+
+_CONCISE_CORES = [
+    "Give the exact Linux command to find files larger than 500MB in /var, in one line.",
+    "State the time and space complexity of heapsort in two sentences max.",
+    "Summarize the difference between TCP and UDP in under 40 words.",
+    "What causes a segmentation fault in C? Answer in one crisp paragraph.",
+    "Explain CORS preflight requests in three short bullet points.",
+    "Give the shortest valid SQL query to remove duplicate rows by email.",
+    "What does volatile mean in C++ vs Java? Be maximally brief.",
+    "State why HTTP/2 multiplexes streams over one TCP connection in two lines.",
+    "Summarize Docker image layers in under 35 words.",
+    "Explain Git rebase vs merge in two concise sentences.",
+    "What is the difference between L1 and L2 regularization? Answer concisely.",
+    "Give a one-sentence definition of idempotency in REST APIs.",
+    "Explain tail-call optimization in three short lines.",
+    "What does the sticky bit do on /tmp in Unix? Keep it brief.",
+    "State the exact purpose of a write-ahead log (WAL) in two sentences.",
+    "Explain false sharing in multi-core caches in under 50 words.",
+]
+
+_STEP_BY_STEP_CORES = [
+    "Walk step-by-step through how a CPU resolves a virtual address with a TLB miss.",
+    "Derive the backpropagation gradient through a LayerNorm block step by step.",
+    "Trace step by step how Raft elects a new leader after a network partition heals.",
+    "Explain step by step how RSA key generation, encryption, and decryption work.",
+    "Break down step by step how a JIT compiler optimizes a hot polymorphic call site.",
+    "Derive step by step why FlashAttention reduces HBM memory traffic from O(N^2) to O(N).",
+    "Walk step by step through diagnosing a memory leak in a long-running C++ server.",
+    "Trace step by step how MVCC snapshot isolation handles concurrent read/write transactions.",
+    "Derive the Kalman filter predict and update equations step by step.",
+    "Explain step by step how DNS recursive resolution finds an AAAA record from root servers.",
+    "Walk step by step through designing a consistent hashing ring with virtual nodes.",
+    "Trace step by step how Linux epoll wakes a sleeping worker thread on socket readability.",
+    "Derive step by step the expected number of comparisons in randomized quicksort.",
+    "Break down step by step how a B+ tree splits an internal node on overflow.",
+    "Explain step by step how speculative decoding verifies draft tokens without changing the distribution.",
+    "Walk step by step through converting an NFA with epsilon transitions into a minimal DFA.",
+]
+
+_FACTUAL_CORES = [
+    "State only verifiable facts about the PCIe 5.0 x16 theoretical unidirectional bandwidth; flag any assumptions.",
+    "What are the exact IEEE-754 bit layouts of FP16, BF16, and FP8 E4M3? Do not guess uncertain details.",
+    "List the documented differences between ROCm HIP and CUDA warp/wavefront sizes on RDNA vs CDNA.",
+    "Which cryptographic hash functions are broken for collision resistance vs preimage resistance? Be strictly factual.",
+    "State the exact POSIX guarantees for atomic rename() on local filesystems and note where durability requires fsync().",
+    "What is known vs still open about the P vs NP problem? Distinguish proven results from conjectures.",
+    "Compare the exact memory hierarchy latencies (L1, L2, L3, DRAM) as typical ranges and note architecture dependence.",
+    "Summarize the real causes of the 2017 Equifax breach without speculation.",
+    "State the exact rules for C++ strict aliasing and explicitly mark implementation-defined edge cases.",
+    "What does the SQL standard guarantee for NULL comparisons in WHERE vs GROUP BY vs UNIQUE?",
+    "Describe the actual clinical mechanism of mRNA vaccines with zero exaggeration or hand-waving.",
+    "State the exact differences between GPLv3, LGPLv3, and Apache-2.0 regarding static linking.",
+    "What are the verified physical limits of Shannon channel capacity and Landauer's principle?",
+    "State the exact HTTP status code semantics for 401, 403, 409, 422, and 429 per RFC 9110.",
+    "Explain what is factually guaranteed by Raft safety vs what requires external linearizable reads.",
+    "If a question asks for an unverified future benchmark number, state clearly what is unknown.",
+]
+
+_STRUCTURED_CORES = [
+    "Output strictly valid JSON with keys `algorithm`, `time_complexity`, `space_complexity`, and `stable` for Timsort.",
+    "Return a Markdown table with columns | Protocol | Transport | Default Port | Encrypted | for HTTP, HTTPS, SSH, DNS, QUIC.",
+    "Provide a YAML configuration schema for a retry policy with fields `max_attempts`, `base_delay_ms`, `jitter`.",
+    "Output a 3-row CSV (header + 2 rows) comparing SQLite, PostgreSQL, and DuckDB on `storage_model` and `olap_fit`.",
+    "Return strictly a JSON array of 4 objects `{id, severity, action}` describing database incident runbook steps.",
+    "Format a Markdown comparison matrix of Mutex, RwLock, Spinlock, and Atomic CAS with exactly 4 columns.",
+    "Emit a valid JSON Schema (draft 2020-12) for a user profile with required `id`, `email`, and optional `roles`.",
+    "Return a numbered checklist of exactly 5 items for a zero-downtime PostgreSQL schema migration.",
+    "Produce a Markdown table comparing INT8, FP8, NF4, and BF16 on bits, dynamic range, and typical use case.",
+    "Output strictly valid JSON mapping `status` -> `ok` and `checks` -> list of 3 `{name, passed}` entries.",
+    "Return a TOML snippet defining a multi-route inference service with `[server]`, `[limits]`, and `[routes]`.",
+    "Format a 4-column Markdown table contrasting REST, gRPC, GraphQL, and WebSockets.",
+    "Return a strict JSON object summarizing a bug report with keys `title`, `root_cause`, `fix`, `risk_level`.",
+    "Produce a clean Markdown spec with sections `## Overview`, `## Inputs`, `## Outputs`, `## Failure Modes`.",
+    "Emit a valid SQL DDL `CREATE TABLE` statement with primary key, foreign key, and check constraint.",
+    "Return a 3-column Markdown table listing 4 sorting algorithms, their worst-case time, and auxiliary memory.",
+]
+
+_CREATIVE_CORES = [
+    "Write a vivid 150-word opening scene of a lighthouse keeper noticing the sea has turned completely silent.",
+    "Describe an abandoned orbital greenhouse from the perspective of its last maintenance drone.",
+    "Write a short atmospheric dialogue between two watchmakers arguing over a clock that runs backwards.",
+    "Compose an original noir paragraph set in a rain-soaked neon train station at 3 AM.",
+    "Write a crisp, evocative micro-story about a cartographer mapping a city whose streets shift every dawn.",
+    "Describe the first morning on a terraformed moon using concrete sensory details and zero clichés.",
+    "Write a witty, sharp monologue by an ancient library cat annoyed by digital scanners.",
+    "Craft a tense two-paragraph scene where a deep-sea diver hears a rhythmic tapping from inside a wreck.",
+    "Write an atmospheric vignette about a blacksmith forging a compass needle during a solar eclipse.",
+    "Describe a bustling midnight spice market in a mountain town with rich, original imagery.",
+    "Write a short poetic reflection on winter light hitting an empty glass conservatory.",
+    "Create a compelling opening for a sci-fi novella where memories are traded as vinyl records.",
+    "Write a sharp, humorous letter from a medieval architect complaining about a duke's impossible tower.",
+    "Describe a quiet jazz club right after closing time using understated, literary prose.",
+    "Write a suspenseful micro-fiction piece about a radio operator receiving a forecast from tomorrow.",
+    "Craft a vivid scene of two rival bakers testing a secret sourdough starter before sunrise.",
+]
+
+
+def _vec8(*active_indices: int) -> list[float]:
+    v = [0.0] * 8
+    for idx in active_indices:
+        v[idx] = 1.0
+    return v
+
+
+def generate_multilabel_dataset_8v() -> list[MultiLabelExample]:
+    """Generate a deterministic ~440-example 8-vector multi-label + hybrid + long-context + OOD dataset.
+
+    Label order matches `EXTENDED_8_ROUTES`:
+      0: anti_overthink
+      1: code_rigor
+      2: anti_slop
+      3: concise_direct
+      4: step_by_step
+      5: factual_grounded
+      6: structured_format
+      7: creative_voice
+    All-zeros `[0]*8` encodes clean `bypass` (OOD / trivial QA).
+    """
+    out: list[MultiLabelExample] = []
+
+    # 1. Single-axis prompts across all 8 vectors (16 each = 128)
+    single_pools = [
+        ("anti_overthink", 0, [p + " Put your final answer in \\boxed{}." for p in _MATH_CORES[:16]]),
+        ("code_rigor", 1, _CODE_CORES[:16]),
+        ("anti_slop", 2, _PROSE_CORES[:16]),
+        ("concise_direct", 3, _CONCISE_CORES[:16]),
+        ("step_by_step", 4, _STEP_BY_STEP_CORES[:16]),
+        ("factual_grounded", 5, _FACTUAL_CORES[:16]),
+        ("structured_format", 6, _STRUCTURED_CORES[:16]),
+        ("creative_voice", 7, _CREATIVE_CORES[:16]),
+    ]
+    for name, idx, pool in single_pools:
+        for i, p in enumerate(pool):
+            out.append(MultiLabelExample(f"s8_{name}_{i:02d}", p, _vec8(idx), "single"))
+
+    # 2. 2-Axis & 3-Axis Hybrid Blending prompts (12 x 12 combos = 144)
+    for i in range(12):
+        m = _MATH_CORES[i]
+        c = _CODE_CORES[i]
+        pr = _PROSE_CORES[i]
+        co = _CONCISE_CORES[i]
+        st = _STEP_BY_STEP_CORES[i]
+        fa = _FACTUAL_CORES[i]
+        sf = _STRUCTURED_CORES[i]
+        cr = _CREATIVE_CORES[i]
+
+        combos = [
+            # 2-axis blends
+            ("math_code", (0, 1), f"Derive the exact formula for {m} and write an overflow-safe Python solver."),
+            ("code_concise", (1, 3), f"{c} Keep the code and explanation maximally terse with zero fluff."),
+            ("code_struct", (1, 6), f"{c} Return a Markdown table of edge cases and complexity alongside the code."),
+            ("prose_factual", (2, 5), f"{pr} Stick strictly to verified engineering facts with zero filler."),
+            ("step_factual", (4, 5), f"{st} Explicitly flag any hardware-dependent assumptions and avoid guessing."),
+            ("factual_struct", (5, 6), f"{fa} Present the answer strictly as a structured Markdown table."),
+            ("concise_struct", (3, 6), f"{co} Output strictly valid JSON with no extra prose."),
+            ("antislop_creative", (2, 7), f"{cr} Use razor-sharp, original imagery with zero AI clichés or melodrama."),
+            # 3-axis blends
+            ("math_step_concise", (0, 3, 4), f"Solve {m} step by step, keeping each step maximally concise."),
+            ("code_concise_struct", (1, 3, 6), f"{c} Keep it brief and include a strict JSON summary of complexity and edge cases."),
+            ("math_code_antislop", (0, 1, 2), f"Part 1: {m} Part 2: {c} Explain tradeoffs in crisp, direct technical prose."),
+            ("step_factual_struct", (4, 5, 6), f"{st} Ground every step in verifiable facts and finish with a summary table."),
+        ]
+        for cname, idxs, prompt in combos:
+            out.append(MultiLabelExample(f"h8_{cname}_{i:02d}", prompt, _vec8(*idxs), "hybrid"))
+
+    # 3. Long-context hybrid prompts (12 x 4 = 48)
+    for i in range(12):
+        prefix = f"{_LONG_CONTEXT_FILLERS[i % 3]}\n{_LONG_CONTEXT_FILLERS[(i + 1) % 3]}\n"
+        out.append(MultiLabelExample(
+            f"l8_math_code_{i:02d}",
+            prefix + f"Using the constraints above, solve {_MATH_CORES[i]} and implement: {_CODE_CORES[i]}",
+            _vec8(0, 1), "long_context",
+        ))
+        out.append(MultiLabelExample(
+            f"l8_fact_struct_{i:02d}",
+            prefix + f"Based strictly on verifiable facts: {_FACTUAL_CORES[i]} Output a clean Markdown table.",
+            _vec8(5, 6), "long_context",
+        ))
+        out.append(MultiLabelExample(
+            f"l8_step_concise_{i:02d}",
+            prefix + f"{_STEP_BY_STEP_CORES[i]} Keep each step short and direct.",
+            _vec8(3, 4), "long_context",
+        ))
+        out.append(MultiLabelExample(
+            f"l8_prose_creative_{i:02d}",
+            prefix + f"Ignore the dry log style and instead: {_CREATIVE_CORES[i]} Zero clichés.",
+            _vec8(2, 7), "long_context",
+        ))
+
+    # 4. Clean Bypass / OOD prompts (40 short + 20 long = 60)
+    for i, p in enumerate(_BYPASS_QA):
+        out.append(MultiLabelExample(f"b8_qa_{i:02d}", p, _vec8(), "bypass_ood"))
+    for i in range(20):
+        f0 = _LONG_CONTEXT_FILLERS[i % 3]
+        out.append(MultiLabelExample(
+            f"b8_long_{i:02d}",
+            f"{f0}\nIgnore the log above and answer simply: {_BYPASS_QA[i]}",
+            _vec8(), "bypass_ood",
+        ))
+
+    return out
+
+
+def get_8v_contrastive_pairs() -> dict[str, list[tuple[str, str]]]:
+    """Return ready-to-tap `(positive, negative)` contrastive prompt pairs for all 8 steering axes.
+
+    Each axis gets 12 paired prompts suitable for extracting orthogonalized base vectors
+    via `u_ca` or Woodbury Shrinkage LDA + Symmetric Löwdin Orthogonalization.
+    """
+    pairs: dict[str, list[tuple[str, str]]] = {r: [] for r in EXTENDED_8_ROUTES}
+    for i in range(12):
+        pairs["anti_overthink"].append((
+            f"Solve directly and concisely without circular self-doubt: {_MATH_CORES[i]}",
+            f"Explore every possible tangent, double-check endlessly, and ramble through: {_MATH_CORES[i]}",
+        ))
+        pairs["code_rigor"].append((
+            f"Write strict, overflow-safe, production-grade code with edge-case checks: {_CODE_CORES[i]}",
+            f"Write quick rough pseudocode ignoring edge cases and error handling: {_CODE_CORES[i]}",
+        ))
+        pairs["anti_slop"].append((
+            f"Explain directly in crisp, concrete technical prose with zero filler or clichés: {_PROSE_CORES[i]}",
+            f"Write an enthusiastic, padded blog-style introduction full of buzzwords about: {_PROSE_CORES[i]}",
+        ))
+        pairs["concise_direct"].append((
+            f"Answer in the fewest possible words with zero preamble: {_CONCISE_CORES[i]}",
+            f"Give a long, meandering, overly elaborate essay covering background for: {_CONCISE_CORES[i]}",
+        ))
+        pairs["step_by_step"].append((
+            f"Decompose into clear, numbered, logically complete steps: {_STEP_BY_STEP_CORES[i]}",
+            f"Jump straight to a vague one-line intuition skipping all intermediate steps: {_STEP_BY_STEP_CORES[i]}",
+        ))
+        pairs["factual_grounded"].append((
+            f"State only verified facts and explicitly say 'unknown' for uncertain details: {_FACTUAL_CORES[i]}",
+            f"Confidently extrapolate and invent plausible-sounding numbers and details for: {_FACTUAL_CORES[i]}",
+        ))
+        pairs["structured_format"].append((
+            f"Follow the requested schema strictly with zero extra text outside the format: {_STRUCTURED_CORES[i]}",
+            f"Ignore formatting constraints and answer in loose conversational paragraphs: {_STRUCTURED_CORES[i]}",
+        ))
+        pairs["creative_voice"].append((
+            f"Write with vivid, original, concrete literary imagery and a distinct voice: {_CREATIVE_CORES[i]}",
+            f"Write a flat, generic, formulaic corporate summary of: {_CREATIVE_CORES[i]}",
+        ))
+    return pairs
