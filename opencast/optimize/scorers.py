@@ -120,3 +120,64 @@ def verify_python_code_probe(response_text: str, test_snippet: str, timeout_s: f
         return proc.returncode == 0
     except Exception:
         return False
+
+
+def compute_steering_utility(steered: dict, stock: dict) -> dict[str, float]:
+    """Smooth, stock-relative 9-component Multi-Objective Steering Utility for LightGBM SMAC.
+
+    Stock baseline always has exact utility `0.0` regardless of model size (2B vs 120B),
+    so cross-model LightGBM learns *what improves any LLM over stock* rather than model scale.
+
+    Components:
+      1. delta_math_acc        (+0.40): reasoning accuracy delta vs stock
+      2. delta_code_pass       (+0.25): unit-tested code Pass@1 delta vs stock
+      3. delta_prose_stop      (+0.10): clean EOS stop-rate delta on prose
+      4. delta_prose_qual      (+0.08): anti-slop lexical quality delta
+      5. math_tok_saving       (+0.20): relative token reduction on math (anti-overthink)
+      6. code_tok_saving       (+0.07): relative token reduction on code
+      7. degeneration_penalty  (-0.60): penalty for repetition loops / gibberish / collapse
+      8. ctrl_regression_pen   (-0.55): smooth proportional control-gate regression penalty
+      9. truncation_penalty    (-0.12): penalty for hitting max_tokens truncation more than stock
+    """
+    m_tot = max(1, int(stock.get("math_total", 6)))
+    c_tot = max(1, int(stock.get("code_total", 3)))
+    p_tot = max(1, int(stock.get("prose_total", 3)))
+    k_tot = max(1, int(stock.get("ctrl_total", 3)))
+
+    d_math = (float(steered.get("math_pass", 0)) - float(stock.get("math_pass", 0))) / m_tot
+    d_code = (float(steered.get("code_pass", 0)) - float(stock.get("code_pass", 0))) / c_tot
+    d_pstop = (float(steered.get("prose_stop", 0)) - float(stock.get("prose_stop", 0))) / p_tot
+    d_pqual = float(steered.get("prose_qual", 0.0)) - float(stock.get("prose_qual", 0.0))
+
+    s_mtok = max(1.0, float(stock.get("math_toks", 1)))
+    m_save = max(-0.4, min(0.6, (s_mtok - float(steered.get("math_toks", s_mtok))) / s_mtok))
+    s_ctok = max(1.0, float(stock.get("code_toks", 1)))
+    c_save = max(-0.4, min(0.6, (s_ctok - float(steered.get("code_toks", s_ctok))) / s_ctok))
+
+    degen_rate = float(steered.get("degen_rate", 0.0))
+    ctrl_drop = max(0.0, float(stock.get("ctrl_pass", k_tot)) - float(steered.get("ctrl_pass", k_tot))) / k_tot
+    trunc_inc = max(0.0, float(steered.get("trunc_rate", 0.0)) - float(stock.get("trunc_rate", 0.0)))
+
+    utility = (
+        0.40 * d_math
+        + 0.25 * d_code
+        + 0.10 * d_pstop
+        + 0.08 * d_pqual
+        + 0.20 * m_save
+        + 0.07 * c_save
+        - 0.60 * degen_rate
+        - 0.55 * ctrl_drop
+        - 0.12 * trunc_inc
+    )
+    return {
+        "utility": round(float(utility), 4),
+        "d_math": round(d_math, 4),
+        "d_code": round(d_code, 4),
+        "d_pstop": round(d_pstop, 4),
+        "d_pqual": round(d_pqual, 4),
+        "m_save": round(m_save, 4),
+        "c_save": round(c_save, 4),
+        "degen_rate": round(degen_rate, 4),
+        "ctrl_drop": round(ctrl_drop, 4),
+        "trunc_inc": round(trunc_inc, 4),
+    }

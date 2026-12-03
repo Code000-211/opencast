@@ -240,7 +240,10 @@ class LightGBMAutoOptimizer:
             )
             for t in self.trials
         ], axis=0)
-        y = np.array([t.pareto_score if t.passed_control_gate else -0.5 for t in self.trials], dtype=np.float64)
+        y = np.array([
+            t.pareto_score if t.passed_control_gate else min(t.pareto_score, -0.15)
+            for t in self.trials
+        ], dtype=np.float64)
         N = X.shape[0]
         rng = np.random.default_rng(seed)
         self._models = []
@@ -362,7 +365,7 @@ class LightGBMAutoOptimizer:
         8-vector ML router + OOD gate + MeZO refinement) in < 15 ms.
         """
         rng = np.random.default_rng(seed)
-        alphas = (0.018, 0.025, 0.030, 0.033, 0.038, 0.045)
+        alphas = (0.012, 0.018, 0.024, 0.030, 0.033, 0.038, 0.045)
         wfracs = (0.08, 0.11, 0.133, 0.17, 0.22)
         offsets = (-0.10, -0.05, 0.0, 0.05, 0.10)
         cliffs = (0.04, 0.08, 0.14)

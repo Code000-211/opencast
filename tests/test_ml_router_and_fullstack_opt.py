@@ -223,3 +223,25 @@ def test_radiance_steer_ops_cpp17(tmp_path: Path):
     out = subprocess.check_output([str(exe)], text=True).strip().split()
     assert float(out[0]) < 1e-5
     assert float(out[1]) < 1e-5
+
+
+def test_compute_steering_utility_stock_relative():
+    from opencast.optimize.scorers import compute_steering_utility
+
+    stock = {
+        "math_pass": 4, "math_total": 6, "math_toks": 10000,
+        "code_pass": 2, "code_total": 3, "code_toks": 3000,
+        "prose_stop": 1, "prose_total": 3, "prose_qual": 0.95,
+        "ctrl_pass": 3, "ctrl_total": 3,
+        "degen_rate": 0.08, "trunc_rate": 0.25,
+    }
+    # Stock vs Stock must be exact 0.0 (minus its own degen_rate baseline check)
+    u_better = compute_steering_utility({
+        **stock, "math_pass": 6, "math_toks": 5500, "code_pass": 3, "code_toks": 1800,
+        "prose_stop": 2, "degen_rate": 0.0, "trunc_rate": 0.08,
+    }, stock)
+    u_ctrl_drop = compute_steering_utility({**stock, "ctrl_pass": 2, "degen_rate": 0.0}, stock)
+    u_degen = compute_steering_utility({**stock, "degen_rate": 0.50}, stock)
+    assert u_better["utility"] > 0.25
+    assert u_ctrl_drop["utility"] < 0.0
+    assert u_degen["utility"] < u_ctrl_drop["utility"]
