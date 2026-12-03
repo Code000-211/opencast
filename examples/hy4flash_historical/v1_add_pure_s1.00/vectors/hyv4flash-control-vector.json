@@ -1,0 +1,17 @@
+{
+  "mode": "add",
+  "dir": "per-layer",
+  "rank": 4,
+  "per_stream": true,
+  "layer_range": [
+    17,
+    29
+  ],
+  "scale": 1.0,
+  "vector_sha256": "4634c8ad77cb6c845cae79d5a6bb82c453acba5626b1af207dc653a1afbed12d",
+  "method": "add_relnorm (domains=code,general, proj_conc=False, cos_floor=0.5, snr_floor=5.0)",
+  "domains": [
+    "code",
+    "general"
+  ]
+}

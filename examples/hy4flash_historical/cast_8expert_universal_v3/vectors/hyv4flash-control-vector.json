@@ -1,0 +1,180 @@
+{
+  "mode": "cast",
+  "scale": 1.0,
+  "layer_range": [
+    22,
+    27
+  ],
+  "description": "M3.3 baseline_m3_2",
+  "cast": {
+    "router_layer": 18,
+    "n_routes": 8,
+    "n_experts": 8,
+    "think_after": 24,
+    "min_margin": 0.0,
+    "route_names": [
+      "code_tech",
+      "prose_creative",
+      "source_grounded",
+      "general_qa",
+      "professional_writing",
+      "translation_editing",
+      "critical_review",
+      "structured_extraction"
+    ],
+    "router_bias": [
+      -0.7632474303245544,
+      -0.7451426386833191,
+      -0.7675929069519043,
+      -0.7321790456771851,
+      -0.7332671284675598,
+      -0.7575541734695435,
+      -0.7512669563293457,
+      -0.7382201552391052
+    ],
+    "route_map": [
+      [
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0,
+        1
+      ],
+      [
+        -1,
+        0,
+        2
+      ],
+      [
+        -1,
+        0,
+        3
+      ],
+      [
+        -1,
+        0,
+        4
+      ],
+      [
+        -1,
+        0,
+        5
+      ],
+      [
+        -1,
+        0,
+        6
+      ],
+      [
+        -1,
+        0,
+        7
+      ]
+    ],
+    "expert_names": [
+      "v1v2_add_blend_s0.90",
+      "prose_bilingual_mid_p0_s1.65_mid",
+      "source_grounded_p0_s1.85",
+      "general_direct_p0_s1.80",
+      "professional_writing_p0_s1.50_mid",
+      "translation_editing_p0_s1.50_mid",
+      "critical_review_p0_s1.70",
+      "structured_extraction_p0_s1.60"
+    ],
+    "expert_inject_mode": [
+      "additive",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving"
+    ],
+    "expert_target_cos": [
+      null,
+      [
+        0.0788,
+        0.07915,
+        0.079,
+        0.07655,
+        0.08265,
+        0.089
+      ],
+      [
+        0.0627,
+        0.088,
+        0.1442,
+        0.1631,
+        0.1738,
+        0.2548
+      ],
+      [
+        0.0487,
+        0.0573,
+        0.0496,
+        0.0615,
+        0.0682,
+        0.0734
+      ],
+      [
+        0.1246,
+        0.13,
+        0.1288,
+        0.1323,
+        0.1427,
+        0.1535
+      ],
+      [
+        0.1907,
+        0.1925,
+        0.1997,
+        0.216,
+        0.2094,
+        0.2435
+      ],
+      [
+        0.1699,
+        0.1741,
+        0.1532,
+        0.1694,
+        0.1606,
+        0.1462
+      ],
+      [
+        0.1261,
+        0.1357,
+        0.1485,
+        0.126,
+        0.1195,
+        0.1076
+      ]
+    ]
+  },
+  "token_gates": {
+    "gate_layer": 18,
+    "layer_range": [
+      18,
+      33
+    ],
+    "scale": 1.0,
+    "gates": [
+      {
+        "name": "loop_brake",
+        "tau_lo": 0.055,
+        "tau_hi": 0.21,
+        "scale": 1.6,
+        "sign": 1.0,
+        "phase_mask": 3,
+        "gate_layer": 18,
+        "layer_range": [
+          18,
+          33
+        ]
+      }
+    ]
+  }
+}

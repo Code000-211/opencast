@@ -1,0 +1,88 @@
+{
+  "mode": "cast",
+  "scale": 1.0,
+  "layer_range": [
+    14,
+    33
+  ],
+  "description": "8-Expert Sequence-Latched CAST Auto-Router (Universal + Structured Extraction, Multi-Turn Upgraded)",
+  "cast": {
+    "router_layer": 18,
+    "n_routes": 8,
+    "n_experts": 8,
+    "think_after": 24,
+    "min_margin": 0.0,
+    "route_names": [
+      "code_tech",
+      "prose_creative",
+      "source_grounded",
+      "general_qa",
+      "professional_writing",
+      "translation_editing",
+      "critical_review",
+      "structured_extraction"
+    ],
+    "router_bias": [
+      -0.7144186496734619,
+      -0.6760451793670654,
+      -0.7226406335830688,
+      -0.6368541717529297,
+      -0.638839066028595,
+      -0.7017707824707031,
+      -0.6964134573936462,
+      -0.6394655108451843
+    ],
+    "route_map": [
+      [
+        -1,
+        0,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        1
+      ],
+      [
+        -1,
+        0,
+        2
+      ],
+      [
+        -1,
+        0,
+        3
+      ],
+      [
+        -1,
+        0,
+        4
+      ],
+      [
+        -1,
+        -1,
+        5
+      ],
+      [
+        -1,
+        0,
+        6
+      ],
+      [
+        -1,
+        0,
+        7
+      ]
+    ],
+    "expert_names": [
+      "v1v2_add_blend_s0.90",
+      "prose_artemis_50_50_s2.10",
+      "source_grounded_s2.50",
+      "general_direct_s1.80",
+      "professional_writing_s1.60",
+      "translation_editing_s1.60",
+      "critical_review_s1.80",
+      "structured_extraction_s1.60"
+    ]
+  }
+}

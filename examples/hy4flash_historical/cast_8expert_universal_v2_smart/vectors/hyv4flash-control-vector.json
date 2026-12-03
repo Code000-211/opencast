@@ -1,0 +1,105 @@
+{
+  "mode": "cast",
+  "scale": 1.0,
+  "layer_range": [
+    14,
+    33
+  ],
+  "description": "CAST v2 Universal v2.3 P0-Clean (Agentic Tool-Aware tools=0..15 + Winsorized/CJK-Clean/Tapered Anti-Slop s=1.65 + Uncapped code_tech + L18 Loop-Brake)",
+  "cast": {
+    "router_layer": 18,
+    "n_routes": 8,
+    "n_experts": 8,
+    "think_after": 24,
+    "min_margin": 0.0,
+    "route_names": [
+      "code_tech",
+      "prose_creative",
+      "source_grounded",
+      "general_qa",
+      "professional_writing",
+      "translation_editing",
+      "critical_review",
+      "structured_extraction"
+    ],
+    "router_bias": [
+      -0.7632474303245544,
+      -0.7451426386833191,
+      -0.7675929069519043,
+      -0.7321790456771851,
+      -0.7332671284675598,
+      -0.7575541734695435,
+      -0.7512669563293457,
+      -0.7382201552391052
+    ],
+    "route_map": [
+      [
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0,
+        1
+      ],
+      [
+        -1,
+        0,
+        2
+      ],
+      [
+        -1,
+        0,
+        3
+      ],
+      [
+        -1,
+        0,
+        4
+      ],
+      [
+        -1,
+        0,
+        5
+      ],
+      [
+        -1,
+        0,
+        6
+      ],
+      [
+        -1,
+        0,
+        7
+      ]
+    ],
+    "expert_names": [
+      "v1v2_add_blend_s0.90",
+      "prose_bilingual_mid_p0_s1.65_mid",
+      "source_grounded_p0_s1.85",
+      "general_direct_p0_s1.80",
+      "professional_writing_p0_s1.50_mid",
+      "translation_editing_p0_s1.50_mid",
+      "critical_review_p0_s1.70",
+      "structured_extraction_p0_s1.60"
+    ]
+  },
+  "token_gates": {
+    "gate_layer": 18,
+    "layer_range": [
+      18,
+      33
+    ],
+    "gates": [
+      {
+        "name": "loop_brake",
+        "tau_lo": 0.055,
+        "tau_hi": 0.21,
+        "scale": 1.6,
+        "sign": 1.0,
+        "phase_mask": 3
+      }
+    ]
+  }
+}

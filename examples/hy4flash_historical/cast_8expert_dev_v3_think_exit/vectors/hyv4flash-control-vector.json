@@ -1,0 +1,188 @@
+{
+  "mode": "cast",
+  "scale": 1.0,
+  "layer_range": [
+    22,
+    27
+  ],
+  "description": "M3.3 baseline_m3_2",
+  "cast": {
+    "router_layer": 18,
+    "n_routes": 8,
+    "n_experts": 8,
+    "think_after": 24,
+    "min_margin": 0.0,
+    "route_names": [
+      "code_tech",
+      "kernel_llm_dev",
+      "ml_research_ideation",
+      "deep_reasoning",
+      "structured_extraction",
+      "critical_review",
+      "source_grounded",
+      "general_qa"
+    ],
+    "router_bias": [
+      -0.7608062624931335,
+      -0.7514921426773071,
+      -0.735167384147644,
+      -0.7533594965934753,
+      -0.7495878338813782,
+      -0.7444851398468018,
+      -0.7628735303878784,
+      -0.7381711006164551
+    ],
+    "route_map": [
+      [
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        1
+      ],
+      [
+        -1,
+        -1,
+        2
+      ],
+      [
+        -1,
+        3,
+        -1
+      ],
+      [
+        -1,
+        0,
+        4
+      ],
+      [
+        -1,
+        0,
+        5
+      ],
+      [
+        -1,
+        0,
+        6
+      ],
+      [
+        -1,
+        0,
+        7
+      ]
+    ],
+    "expert_names": [
+      "v1v2_add_blend_s0.90",
+      "kernel_llm_dev_p0_s1.50",
+      "ml_research_ideation_p0_s1.50",
+      "deep_reasoning_p0_s1.35",
+      "structured_extraction_p0_s1.60",
+      "critical_review_p0_s1.70",
+      "source_grounded_p0_s1.85",
+      "general_direct_p0_s1.80"
+    ],
+    "expert_inject_mode": [
+      "additive",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving",
+      "clamped_norm_preserving"
+    ],
+    "expert_target_cos": [
+      null,
+      [
+        0.17486,
+        0.17632,
+        0.20412,
+        0.1883,
+        0.18076,
+        0.18427
+      ],
+      [
+        0.1989,
+        0.19506,
+        0.23094,
+        0.22885,
+        0.23584,
+        0.2753
+      ],
+      [
+        0.04096,
+        0.05576,
+        0.07487,
+        0.08195,
+        0.07958,
+        0.10653
+      ],
+      [
+        0.1261,
+        0.1357,
+        0.1485,
+        0.126,
+        0.1195,
+        0.1076
+      ],
+      [
+        0.1699,
+        0.1741,
+        0.1532,
+        0.1694,
+        0.1606,
+        0.1462
+      ],
+      [
+        0.0627,
+        0.088,
+        0.1442,
+        0.1631,
+        0.1738,
+        0.2548
+      ],
+      [
+        0.0487,
+        0.0573,
+        0.0496,
+        0.0615,
+        0.0682,
+        0.0734
+      ]
+    ],
+    "think_exit": {
+      "enabled": true,
+      "min_think_tokens": 2048,
+      "reserve_output_tokens": 2560,
+      "ramp_tokens": 256,
+      "bias_start": 2.0,
+      "bias_max": 15.0
+    }
+  },
+  "token_gates": {
+    "gate_layer": 18,
+    "layer_range": [
+      18,
+      33
+    ],
+    "scale": 1.0,
+    "gates": [
+      {
+        "name": "loop_brake",
+        "tau_lo": 0.055,
+        "tau_hi": 0.21,
+        "scale": 1.6,
+        "sign": 1.0,
+        "phase_mask": 3,
+        "gate_layer": 18,
+        "layer_range": [
+          18,
+          33
+        ]
+      }
+    ]
+  }
+}

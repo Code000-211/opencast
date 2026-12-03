@@ -38,9 +38,23 @@ RAD_HOME = "/home/code/gemma4_bin/radiance_home"
 
 DEFAULT_BENCH_MODELS = [
     {
+        "name": "minicpm5-2b-iq8r",
+        "path": "/home/code/models/minicpm5-2b-iq8r/minicpm5-2b-iq8r.rad",
+        "v05_dropin": "/tmp/opencast_v05_2k_10arch_packs/minicpm5-2b-iq8r/universal_dropin",
+        "tp": 1,
+        "max_model_len": 8192,
+    },
+    {
         "name": "ling-3.0-tiny-iq8r",
         "path": "/home/code/models/ling-3.0-tiny-iq8r/ling-3.0-tiny-iq8r.rad",
         "v05_dropin": "/tmp/opencast_v05_2k_10arch_packs/ling-3.0-tiny-iq8r/universal_dropin",
+        "tp": 1,
+        "max_model_len": 8192,
+    },
+    {
+        "name": "inkling-2-mini-iq4r",
+        "path": "/home/code/models/inkling-2-mini-iq4r-v4/inkling-2-mini-iq4r-v4.rad",
+        "v05_dropin": "/tmp/opencast_v05_2k_10arch_packs/inkling-2-mini-iq4r/universal_dropin",
         "tp": 1,
         "max_model_len": 8192,
     },
@@ -59,10 +73,38 @@ DEFAULT_BENCH_MODELS = [
         "max_model_len": 8192,
     },
     {
+        "name": "flint-iq8r",
+        "path": "/home/code/models/flint-iq8r/flint-iq8r.rad",
+        "v05_dropin": "/tmp/opencast_v05_2k_10arch_packs/flint-iq8r/universal_dropin",
+        "tp": 2,
+        "max_model_len": 8192,
+    },
+    {
         "name": "qwen3.8-27b-iq4r",
         "path": "/home/code/models/qwen3.8-27b-iqr-v4/qwen3.8-27b-iq4r-v4.rad",
         "v05_dropin": "/tmp/opencast_v05_2k_10arch_packs/qwen3.8-27b-iq4r/universal_dropin",
         "tp": 2,
+        "max_model_len": 8192,
+    },
+    {
+        "name": "gemma4-31b-exl3",
+        "path": "/home/code/models/gemma4-31b-exl3/gemma4-31b-exl3-4.89bpw.rad",
+        "v05_dropin": "/tmp/opencast_v05_2k_10arch_packs/gemma4-31b-exl3/universal_dropin",
+        "tp": 2,
+        "max_model_len": 8192,
+    },
+    {
+        "name": "muse-glimmer-30b-iq4r-v4",
+        "path": "/home/code/models/muse-glimmer-30b-iq4r-v4/muse-glimmer-30b-iq4r-v4-df2.rad",
+        "v05_dropin": "/tmp/opencast_v05_2k_10arch_packs/muse-glimmer-30b-iq4r-v4/universal_dropin",
+        "tp": 2,
+        "max_model_len": 8192,
+    },
+    {
+        "name": "qwen3.8-next-flash-iqr-v4",
+        "path": "/home/code/models/qwen3.8-next-flash-iqr-v4/qwen3.8-next-flash-iqr-v4.rad",
+        "v05_dropin": "/tmp/opencast_v05_2k_10arch_packs/qwen3.8-next-flash-iqr-v4/universal_dropin",
+        "tp": 4,
         "max_model_len": 8192,
     },
 ]
@@ -271,33 +313,56 @@ def main() -> None:
         flush=True,
     )
 
-    summary: dict[str, Any] = {
-        "bcb_task_ids": [t.task_id for t in bcb_tasks],
-        "agentic_task_ids": [t.task_id for t in agentic_tasks],
-        "models": {},
-    }
+    if out_path.exists():
+        summary = json.loads(out_path.read_text(encoding="utf-8"))
+    else:
+        summary = {
+            "bcb_task_ids": [t.task_id for t in bcb_tasks],
+            "agentic_task_ids": [t.task_id for t in agentic_tasks],
+            "models": {},
+        }
 
     for spec in DEFAULT_BENCH_MODELS:
         mn = spec["name"]
+        if mn in summary["models"]:
+            print(f"[RESUME] Skipping already-evaluated {mn}", flush=True)
+            continue
         t0 = time.time()
         print(f"\n=== LIVE BENCHMARK: {mn} (tp={spec['tp']}) ===", flush=True)
-        gpu_stock = "0" if spec["tp"] == 1 else "0,1"
-        gpu_v05 = "1" if spec["tp"] == 1 else "2,3"
 
-        p_stock = lf_stock = p_v05 = lf_v05 = None
-        try:
-            p_stock, lf_stock = start_radiance(spec, 8098, gpu_stock, None, "stock")
-            p_v05, lf_v05 = start_radiance(spec, 8099, gpu_v05, spec["v05_dropin"], "v05")
-            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as dual:
-                f_stock = dual.submit(eval_on_port, 8098, bcb_tasks, agentic_tasks, 4)
-                f_v05 = dual.submit(eval_on_port, 8099, bcb_tasks, agentic_tasks, 4)
-                r_stock = f_stock.result()
-                r_v05 = f_v05.result()
-        finally:
-            if p_stock is not None:
-                stop_radiance(p_stock, lf_stock)
-            if p_v05 is not None:
-                stop_radiance(p_v05, lf_v05)
+        if spec["tp"] >= 4:
+            # 4-GPU model: run Stock then OpenCAST v0.5 sequentially on all 4 GPUs
+            p_stock = lf_stock = None
+            try:
+                p_stock, lf_stock = start_radiance(spec, 8098, "0,1,2,3", None, "stock")
+                r_stock = eval_on_port(8098, bcb_tasks, agentic_tasks, 4)
+            finally:
+                if p_stock is not None:
+                    stop_radiance(p_stock, lf_stock)
+            p_v05 = lf_v05 = None
+            try:
+                p_v05, lf_v05 = start_radiance(spec, 8098, "0,1,2,3", spec["v05_dropin"], "v05")
+                r_v05 = eval_on_port(8098, bcb_tasks, agentic_tasks, 4)
+            finally:
+                if p_v05 is not None:
+                    stop_radiance(p_v05, lf_v05)
+        else:
+            gpu_stock = "0" if spec["tp"] == 1 else "0,1"
+            gpu_v05 = "1" if spec["tp"] == 1 else "2,3"
+            p_stock = lf_stock = p_v05 = lf_v05 = None
+            try:
+                p_stock, lf_stock = start_radiance(spec, 8098, gpu_stock, None, "stock")
+                p_v05, lf_v05 = start_radiance(spec, 8099, gpu_v05, spec["v05_dropin"], "v05")
+                with concurrent.futures.ThreadPoolExecutor(max_workers=2) as dual:
+                    f_stock = dual.submit(eval_on_port, 8098, bcb_tasks, agentic_tasks, 4)
+                    f_v05 = dual.submit(eval_on_port, 8099, bcb_tasks, agentic_tasks, 4)
+                    r_stock = f_stock.result()
+                    r_v05 = f_v05.result()
+            finally:
+                if p_stock is not None:
+                    stop_radiance(p_stock, lf_stock)
+                if p_v05 is not None:
+                    stop_radiance(p_v05, lf_v05)
 
         tok_delta_pct = (
             100.0 * (r_v05["total_tokens"] - r_stock["total_tokens"]) / max(1, r_stock["total_tokens"])

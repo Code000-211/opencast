@@ -1,0 +1,115 @@
+{
+  "mode": "cast",
+  "scale": 1.0,
+  "layer_range": [
+    14,
+    33
+  ],
+  "description": "M3.2 F10_1A_np (mode=norm_preserving, c*=None, lr=[14, 33], g0=[18, 33], ortho=False)",
+  "cast": {
+    "router_layer": 18,
+    "n_routes": 8,
+    "n_experts": 8,
+    "think_after": 24,
+    "min_margin": 0.0,
+    "route_names": [
+      "prose_drafting",
+      "story_architect",
+      "show_dont_tell",
+      "critical_review",
+      "translation_editing",
+      "source_grounded",
+      "general_qa",
+      "code_tech"
+    ],
+    "router_bias": [
+      -0.7426236271858215,
+      -0.7389659881591797,
+      -0.733553409576416,
+      -0.751511812210083,
+      -0.7503435015678406,
+      -0.756282389163971,
+      -0.758420467376709,
+      -0.7586014270782471
+    ],
+    "route_map": [
+      [
+        -1,
+        0,
+        1
+      ],
+      [
+        -1,
+        0,
+        2
+      ],
+      [
+        -1,
+        0,
+        3
+      ],
+      [
+        -1,
+        0,
+        4
+      ],
+      [
+        -1,
+        0,
+        5
+      ],
+      [
+        -1,
+        0,
+        6
+      ],
+      [
+        -1,
+        0,
+        7
+      ],
+      [
+        -1,
+        -1,
+        -1
+      ]
+    ],
+    "expert_names": [
+      "v1v2_add_blend_s0.90",
+      "prose_artemis_50_50_p0_s1.45_mid",
+      "story_architect_p0_s1.25_mid",
+      "show_dont_tell_p0_s1.35_mid",
+      "critical_review_p0_s1.70",
+      "translation_editing_p0_s1.50_mid",
+      "source_grounded_p0_s1.60",
+      "general_direct_p0_s1.80"
+    ],
+    "expert_inject_mode": [
+      "additive",
+      "norm_preserving",
+      "norm_preserving",
+      "norm_preserving",
+      "norm_preserving",
+      "norm_preserving",
+      "norm_preserving",
+      "norm_preserving"
+    ]
+  },
+  "token_gates": {
+    "gate_layer": 18,
+    "layer_range": [
+      18,
+      33
+    ],
+    "gates": [
+      {
+        "name": "loop_brake",
+        "tau_lo": 0.055,
+        "tau_hi": 0.21,
+        "scale": 1.6,
+        "sign": 1.0,
+        "phase_mask": 3
+      }
+    ]
+  }
+}

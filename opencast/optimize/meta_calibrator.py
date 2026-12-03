@@ -28,6 +28,10 @@ class ModelPrefillProfile:
     h_norm_growth_ratio: float = 2.0
     effective_rank_ratio: float = 0.35
     stock_trunc_rate: float = 0.20
+    # Decode-loop reasoning features (v0.6 LightGBM v3)
+    think_token_ratio: float = 0.65
+    decode_cosine_drift: float = 0.18
+    loop_entropy: float = 0.55
 
 
 def compute_physical_prefill_features(

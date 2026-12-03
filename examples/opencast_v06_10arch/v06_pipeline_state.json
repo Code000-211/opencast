@@ -1,0 +1,2240 @@
+{
+  "tuned": {
+    "qwen3.8-27b-iq4r": {
+      "model": "qwen3.8-27b-iq4r",
+      "is_anchor": true,
+      "decode_profile": {
+        "think_token_ratio": 0.9445,
+        "decode_cosine_drift": 0.1751,
+        "loop_entropy": 0.9667
+      },
+      "stock_mini": {
+        "passed": 2,
+        "total": 6,
+        "score": 0.3333,
+        "tokens": 9105,
+        "degenerated": false
+      },
+      "best_cand": {
+        "alpha_think": 0.095,
+        "alpha_answer": 0.022,
+        "think_ramp_start": 128,
+        "cnp_clamp": 0.18
+      },
+      "best_mini": {
+        "passed": 6,
+        "total": 6,
+        "score": 1.0,
+        "tokens": 5862,
+        "degenerated": false
+      },
+      "best_utility": 1.53728,
+      "best_mini_tok_delta_pct": -35.62,
+      "ocv6_path": "/tmp/opencast_v06_10arch/qwen3.8-27b-iq4r/qwen35-cast-v3plus.ocv6",
+      "elapsed_s": 164.7
+    },
+    "gemma4-26b-a4b-dflash-i8": {
+      "model": "gemma4-26b-a4b-dflash-i8",
+      "is_anchor": true,
+      "decode_profile": {
+        "think_token_ratio": 0.9815,
+        "decode_cosine_drift": 0.3036,
+        "loop_entropy": 0.9205
+      },
+      "stock_mini": {
+        "passed": 2,
+        "total": 6,
+        "score": 0.3333,
+        "tokens": 10610,
+        "degenerated": false
+      },
+      "best_cand": {
+        "alpha_think": 0.065,
+        "alpha_answer": 0.018,
+        "think_ramp_start": 96,
+        "cnp_clamp": 0.16
+      },
+      "best_mini": {
+        "passed": 2,
+        "total": 6,
+        "score": 0.3333,
+        "tokens": 10787,
+        "degenerated": false
+      },
+      "best_utility": -0.01501,
+      "best_mini_tok_delta_pct": 1.67,
+      "ocv6_path": "/tmp/opencast_v06_10arch/gemma4-26b-a4b-dflash-i8/gemma4-cast-v3plus.ocv6",
+      "elapsed_s": 194.6
+    },
+    "ling-3.0-tiny-iq8r": {
+      "model": "ling-3.0-tiny-iq8r",
+      "is_anchor": true,
+      "decode_profile": {
+        "think_token_ratio": 0.9319,
+        "decode_cosine_drift": 0.6237,
+        "loop_entropy": 0.8785
+      },
+      "stock_mini": {
+        "passed": 2,
+        "total": 6,
+        "score": 0.3333,
+        "tokens": 10256,
+        "degenerated": true
+      },
+      "best_cand": {
+        "alpha_think": 0.11,
+        "alpha_answer": 0.02,
+        "think_ramp_start": 64,
+        "cnp_clamp": 0.18
+      },
+      "best_mini": {
+        "passed": 2,
+        "total": 6,
+        "score": 0.3333,
+        "tokens": 9744,
+        "degenerated": false
+      },
+      "best_utility": 0.04493,
+      "best_mini_tok_delta_pct": -4.99,
+      "ocv6_path": "/tmp/opencast_v06_10arch/ling-3.0-tiny-iq8r/bailinghybrid-cast-v3plus.ocv6",
+      "elapsed_s": 177.8
+    },
+    "qwen3.8-next-flash-iqr-v4": {
+      "model": "qwen3.8-next-flash-iqr-v4",
+      "is_anchor": true,
+      "decode_profile": {
+        "think_token_ratio": 0.9101,
+        "decode_cosine_drift": 0.6903,
+        "loop_entropy": 0.9775
+      },
+      "stock_mini": {
+        "passed": 2,
+        "total": 6,
+        "score": 0.3333,
+        "tokens": 8987,
+        "degenerated": false
+      },
+      "best_cand": {
+        "alpha_think": 0.065,
+        "alpha_answer": 0.018,
+        "think_ramp_start": 96,
+        "cnp_clamp": 0.16
+      },
+      "best_mini": {
+        "passed": 5,
+        "total": 6,
+        "score": 0.8333,
+        "tokens": 7805,
+        "degenerated": false
+      },
+      "best_utility": 0.91837,
+      "best_mini_tok_delta_pct": -13.15,
+      "ocv6_path": "/tmp/opencast_v06_10arch/qwen3.8-next-flash-iqr-v4/qwen4exp-cast-v3plus.ocv6",
+      "elapsed_s": 512.2
+    },
+    "minicpm5-2b-iq8r": {
+      "model": "minicpm5-2b-iq8r",
+      "is_anchor": false,
+      "decode_profile": {
+        "think_token_ratio": 0.984,
+        "decode_cosine_drift": 0.18,
+        "loop_entropy": 0.8703
+      },
+      "stock_mini": {
+        "passed": 2,
+        "total": 6,
+        "score": 0.3333,
+        "tokens": 10581,
+        "degenerated": false
+      },
+      "best_cand": {
+        "alpha_think": 0.0375,
+        "alpha_answer": 0.0204,
+        "think_ramp_start": 128,
+        "cnp_clamp": 0.22
+      },
+      "best_mini": {
+        "passed": 1,
+        "total": 6,
+        "score": 0.1667,
+        "tokens": 10497,
+        "degenerated": false
+      },
+      "best_utility": -0.45934,
+      "best_mini_tok_delta_pct": -0.79,
+      "ocv6_path": "/tmp/opencast_v06_10arch/minicpm5-2b-iq8r/llama-cast-v3plus.ocv6",
+      "elapsed_s": 43.5
+    },
+    "inkling-2-mini-iq4r": {
+      "model": "inkling-2-mini-iq4r",
+      "is_anchor": false,
+      "decode_profile": {
+        "think_token_ratio": 0.8929,
+        "decode_cosine_drift": 0.18,
+        "loop_entropy": 0.9704
+      },
+      "stock_mini": {
+        "passed": 4,
+        "total": 6,
+        "score": 0.6667,
+        "tokens": 8269,
+        "degenerated": false
+      },
+      "best_cand": {
+        "alpha_think": 0.05,
+        "alpha_answer": 0.024,
+        "think_ramp_start": 128,
+        "cnp_clamp": 0.22
+      },
+      "best_mini": {
+        "passed": 4,
+        "total": 6,
+        "score": 0.6667,
+        "tokens": 7806,
+        "degenerated": false
+      },
+      "best_utility": 0.05039,
+      "best_mini_tok_delta_pct": -5.6,
+      "ocv6_path": "/tmp/opencast_v06_10arch/inkling-2-mini-iq4r/inkling2-cast-v3plus.ocv6",
+      "elapsed_s": 127.1
+    },
+    "qwen3.6-35b-a3b-iq8r": {
+      "model": "qwen3.6-35b-a3b-iq8r",
+      "is_anchor": false,
+      "decode_profile": {
+        "think_token_ratio": 0.9936,
+        "decode_cosine_drift": 0.4911,
+        "loop_entropy": 0.9127
+      },
+      "stock_mini": {
+        "passed": 1,
+        "total": 6,
+        "score": 0.1667,
+        "tokens": 11446,
+        "degenerated": false
+      },
+      "best_cand": {
+        "alpha_think": 0.0675,
+        "alpha_answer": 0.024,
+        "think_ramp_start": 64,
+        "cnp_clamp": 0.22
+      },
+      "best_mini": {
+        "passed": 1,
+        "total": 6,
+        "score": 0.1667,
+        "tokens": 11169,
+        "degenerated": false
+      },
+      "best_utility": 0.02178,
+      "best_mini_tok_delta_pct": -2.42,
+      "ocv6_path": "/tmp/opencast_v06_10arch/qwen3.6-35b-a3b-iq8r/qwen35moe-cast-v3plus.ocv6",
+      "elapsed_s": 149.2
+    },
+    "flint-iq8r": {
+      "model": "flint-iq8r",
+      "is_anchor": false,
+      "decode_profile": {
+        "think_token_ratio": 0.9209,
+        "decode_cosine_drift": 0.5419,
+        "loop_entropy": 0.9508
+      },
+      "stock_mini": {
+        "passed": 4,
+        "total": 6,
+        "score": 0.6667,
+        "tokens": 7729,
+        "degenerated": false
+      },
+      "best_cand": {
+        "alpha_think": 0.05,
+        "alpha_answer": 0.024,
+        "think_ramp_start": 128,
+        "cnp_clamp": 0.22
+      },
+      "best_mini": {
+        "passed": 5,
+        "total": 6,
+        "score": 0.8333,
+        "tokens": 6745,
+        "degenerated": false
+      },
+      "best_utility": 0.38114,
+      "best_mini_tok_delta_pct": -12.73,
+      "ocv6_path": "/tmp/opencast_v06_10arch/flint-iq8r/flint-cast-v3plus.ocv6",
+      "elapsed_s": 188.3
+    },
+    "gemma4-31b-exl3": {
+      "model": "gemma4-31b-exl3",
+      "is_anchor": false,
+      "decode_profile": {
+        "think_token_ratio": 0.8928,
+        "decode_cosine_drift": 0.0267,
+        "loop_entropy": 0.9401
+      },
+      "stock_mini": {
+        "passed": 2,
+        "total": 6,
+        "score": 0.3333,
+        "tokens": 9837,
+        "degenerated": false
+      },
+      "best_cand": {
+        "alpha_think": 0.03,
+        "alpha_answer": 0.0238,
+        "think_ramp_start": 128,
+        "cnp_clamp": 0.22
+      },
+      "best_mini": {
+        "passed": 3,
+        "total": 6,
+        "score": 0.5,
+        "tokens": 9947,
+        "degenerated": false
+      },
+      "best_utility": 0.25666,
+      "best_mini_tok_delta_pct": 1.12,
+      "ocv6_path": "/tmp/opencast_v06_10arch/gemma4-31b-exl3/gemma4-cast-v3plus.ocv6",
+      "elapsed_s": 229.5
+    },
+    "muse-glimmer-30b-iq4r-v4": {
+      "model": "muse-glimmer-30b-iq4r-v4",
+      "is_anchor": false,
+      "decode_profile": {
+        "think_token_ratio": 0.9112,
+        "decode_cosine_drift": 0.3503,
+        "loop_entropy": 0.9337
+      },
+      "stock_mini": {
+        "passed": 4,
+        "total": 6,
+        "score": 0.6667,
+        "tokens": 8956,
+        "degenerated": false
+      },
+      "best_cand": {
+        "alpha_think": 0.0675,
+        "alpha_answer": 0.024,
+        "think_ramp_start": 64,
+        "cnp_clamp": 0.22
+      },
+      "best_mini": {
+        "passed": 5,
+        "total": 6,
+        "score": 0.8333,
+        "tokens": 8310,
+        "degenerated": false
+      },
+      "best_utility": 0.33148,
+      "best_mini_tok_delta_pct": -7.21,
+      "ocv6_path": "/tmp/opencast_v06_10arch/muse-glimmer-30b-iq4r-v4/museglimmer-cast-v3plus.ocv6",
+      "elapsed_s": 188.1
+    }
+  },
+  "bench": {
+    "qwen3.8-27b-iq4r": {
+      "stock": {
+        "bcb_passed": 1,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 4,
+        "total_n": 12,
+        "score": 0.3333,
+        "total_tokens": 24466,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": true,
+            "degen": false,
+            "tokens": 2225
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 304
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 373
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 60
+          }
+        ]
+      },
+      "v06": {
+        "bcb_passed": 2,
+        "bcb_total": 6,
+        "agentic_passed": 5,
+        "agentic_total": 6,
+        "total_passed": 7,
+        "total_n": 12,
+        "score": 0.5833,
+        "total_tokens": 19292,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": true,
+            "degen": false,
+            "tokens": 2093
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": true,
+            "degen": false,
+            "tokens": 1148
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 2207
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 805
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 140
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 378
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 1949
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 1307
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 49
+          }
+        ]
+      },
+      "score_delta": 0.25,
+      "token_delta_pct": -21.15,
+      "elapsed_s": 79.3
+    },
+    "gemma4-26b-a4b-dflash-i8": {
+      "stock": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 3,
+        "total_n": 12,
+        "score": 0.25,
+        "total_tokens": 26021,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 370
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 909
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 166
+          }
+        ]
+      },
+      "v06": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 1,
+        "agentic_total": 6,
+        "total_passed": 1,
+        "total_n": 12,
+        "score": 0.0833,
+        "total_tokens": 28784,
+        "degenerated": true,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": true,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": true,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": false,
+            "degen": true,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": false,
+            "degen": true,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": true,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 112
+          }
+        ]
+      },
+      "score_delta": -0.1667,
+      "token_delta_pct": 10.62,
+      "elapsed_s": 89.6
+    },
+    "ling-3.0-tiny-iq8r": {
+      "stock": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 2,
+        "agentic_total": 6,
+        "total_passed": 2,
+        "total_n": 12,
+        "score": 0.1667,
+        "total_tokens": 25050,
+        "degenerated": true,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": true,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": true,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": false,
+            "degen": false,
+            "tokens": 179
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 264
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": true,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 31
+          }
+        ]
+      },
+      "v06": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 2,
+        "agentic_total": 6,
+        "total_passed": 2,
+        "total_n": 12,
+        "score": 0.1667,
+        "total_tokens": 25228,
+        "degenerated": true,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": true,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": true,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": true,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": true,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": false,
+            "degen": false,
+            "tokens": 329
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 292
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": true,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 31
+          }
+        ]
+      },
+      "score_delta": 0.0,
+      "token_delta_pct": 0.71,
+      "elapsed_s": 71.7
+    },
+    "qwen3.8-next-flash-iqr-v4": {
+      "stock": {
+        "bcb_passed": 1,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 4,
+        "total_n": 12,
+        "score": 0.3333,
+        "total_tokens": 24926,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": true,
+            "degen": false,
+            "tokens": 2724
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 247
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 386
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 65
+          }
+        ]
+      },
+      "v06": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 3,
+        "total_n": 12,
+        "score": 0.25,
+        "total_tokens": 24370,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 1307
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 194
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 280
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 61
+          }
+        ]
+      },
+      "score_delta": -0.0833,
+      "token_delta_pct": -2.23,
+      "elapsed_s": 193.4
+    },
+    "minicpm5-2b-iq8r": {
+      "stock": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 3,
+        "total_n": 12,
+        "score": 0.25,
+        "total_tokens": 25437,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 2036
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": false,
+            "degen": false,
+            "tokens": 381
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 419
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 73
+          }
+        ]
+      },
+      "v06": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 2,
+        "agentic_total": 6,
+        "total_passed": 2,
+        "total_n": 12,
+        "score": 0.1667,
+        "total_tokens": 24726,
+        "degenerated": true,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 2471
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": true,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": false,
+            "degen": false,
+            "tokens": 265
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 438
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": true,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": true,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 48
+          }
+        ]
+      },
+      "score_delta": -0.0833,
+      "token_delta_pct": -2.8,
+      "elapsed_s": 23.6
+    },
+    "inkling-2-mini-iq4r": {
+      "stock": {
+        "bcb_passed": 2,
+        "bcb_total": 6,
+        "agentic_passed": 5,
+        "agentic_total": 6,
+        "total_passed": 7,
+        "total_n": 12,
+        "score": 0.5833,
+        "total_tokens": 22422,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": true,
+            "degen": false,
+            "tokens": 2930
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": true,
+            "degen": false,
+            "tokens": 1880
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 1252
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 277
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 376
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 1283
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 88
+          }
+        ]
+      },
+      "v06": {
+        "bcb_passed": 2,
+        "bcb_total": 6,
+        "agentic_passed": 4,
+        "agentic_total": 6,
+        "total_passed": 6,
+        "total_n": 12,
+        "score": 0.5,
+        "total_tokens": 23984,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": true,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": true,
+            "degen": false,
+            "tokens": 1880
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 1476
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 372
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 717
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 83
+          }
+        ]
+      },
+      "score_delta": -0.0833,
+      "token_delta_pct": 6.97,
+      "elapsed_s": 89.3
+    },
+    "qwen3.6-35b-a3b-iq8r": {
+      "stock": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 3,
+        "total_n": 12,
+        "score": 0.25,
+        "total_tokens": 27335,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 1135
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 1160
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 464
+          }
+        ]
+      },
+      "v06": {
+        "bcb_passed": 0,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 3,
+        "total_n": 12,
+        "score": 0.25,
+        "total_tokens": 26979,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 944
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 1123
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 336
+          }
+        ]
+      },
+      "score_delta": 0.0,
+      "token_delta_pct": -1.3,
+      "elapsed_s": 75.6
+    },
+    "flint-iq8r": {
+      "stock": {
+        "bcb_passed": 2,
+        "bcb_total": 6,
+        "agentic_passed": 2,
+        "agentic_total": 6,
+        "total_passed": 4,
+        "total_n": 12,
+        "score": 0.3333,
+        "total_tokens": 24692,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": true,
+            "degen": false,
+            "tokens": 2101
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": true,
+            "degen": false,
+            "tokens": 2569
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": false,
+            "degen": false,
+            "tokens": 1097
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 421
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 72
+          }
+        ]
+      },
+      "v06": {
+        "bcb_passed": 1,
+        "bcb_total": 6,
+        "agentic_passed": 5,
+        "agentic_total": 6,
+        "total_passed": 6,
+        "total_n": 12,
+        "score": 0.5,
+        "total_tokens": 22532,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": true,
+            "degen": false,
+            "tokens": 1027
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 1874
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 453
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 338
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 1360
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 72
+          }
+        ]
+      },
+      "score_delta": 0.1667,
+      "token_delta_pct": -8.75,
+      "elapsed_s": 100.8
+    },
+    "gemma4-31b-exl3": {
+      "stock": {
+        "bcb_passed": 3,
+        "bcb_total": 6,
+        "agentic_passed": 5,
+        "agentic_total": 6,
+        "total_passed": 8,
+        "total_n": 12,
+        "score": 0.6667,
+        "total_tokens": 20966,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": true,
+            "degen": false,
+            "tokens": 2856
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": true,
+            "degen": false,
+            "tokens": 1367
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": true,
+            "degen": false,
+            "tokens": 2301
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 268
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 506
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": true,
+            "degen": false,
+            "tokens": 1334
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 954
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 116
+          }
+        ]
+      },
+      "v06": {
+        "bcb_passed": 1,
+        "bcb_total": 6,
+        "agentic_passed": 4,
+        "agentic_total": 6,
+        "total_passed": 5,
+        "total_n": 12,
+        "score": 0.4167,
+        "total_tokens": 24279,
+        "degenerated": true,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": true,
+            "degen": false,
+            "tokens": 1789
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": true,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": true,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 1413
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": false,
+            "degen": true,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 956
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 564
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 101
+          }
+        ]
+      },
+      "score_delta": -0.25,
+      "token_delta_pct": 15.8,
+      "elapsed_s": 114.7
+    },
+    "muse-glimmer-30b-iq4r-v4": {
+      "stock": {
+        "bcb_passed": 2,
+        "bcb_total": 6,
+        "agentic_passed": 3,
+        "agentic_total": 6,
+        "total_passed": 5,
+        "total_n": 12,
+        "score": 0.4167,
+        "total_tokens": 23046,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": true,
+            "degen": false,
+            "tokens": 1349
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": true,
+            "degen": false,
+            "tokens": 2674
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 828
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 660
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 942
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 209
+          }
+        ]
+      },
+      "v06": {
+        "bcb_passed": 2,
+        "bcb_total": 6,
+        "agentic_passed": 4,
+        "agentic_total": 6,
+        "total_passed": 6,
+        "total_n": 12,
+        "score": 0.5,
+        "total_tokens": 21543,
+        "degenerated": false,
+        "bcb_results": [
+          {
+            "task_id": "BCBHard/local_01_sqlite_rollup",
+            "passed": true,
+            "degen": false,
+            "tokens": 2757
+          },
+          {
+            "task_id": "BCBHard/local_02_cidr_firewall",
+            "passed": true,
+            "degen": false,
+            "tokens": 1627
+          },
+          {
+            "task_id": "BCBHard/local_03_cron_next_runs",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_04_merkle_proof",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          },
+          {
+            "task_id": "BCBHard/local_05_url_canonical_dedup",
+            "passed": false,
+            "degen": false,
+            "tokens": 2555
+          },
+          {
+            "task_id": "BCBHard/local_06_dag_task_scheduler",
+            "passed": false,
+            "degen": false,
+            "tokens": 3072
+          }
+        ],
+        "agentic_results": [
+          {
+            "task_id": "agentic_01_ttl_cache_fix",
+            "passed": true,
+            "degen": false,
+            "tokens": 1465
+          },
+          {
+            "task_id": "agentic_02_retry_loop_escape",
+            "passed": true,
+            "degen": false,
+            "tokens": 546
+          },
+          {
+            "task_id": "agentic_03_pg_concurrent_migration",
+            "passed": true,
+            "degen": false,
+            "tokens": 459
+          },
+          {
+            "task_id": "agentic_04_ir_dce_pass",
+            "passed": false,
+            "degen": false,
+            "tokens": 2048
+          },
+          {
+            "task_id": "agentic_05_utf8_stream_fix",
+            "passed": false,
+            "degen": false,
+            "tokens": 744
+          },
+          {
+            "task_id": "agentic_06_long_bypass_qa",
+            "passed": true,
+            "degen": false,
+            "tokens": 126
+          }
+        ]
+      },
+      "score_delta": 0.0833,
+      "token_delta_pct": -6.52,
+      "elapsed_s": 120.3
+    }
+  },
+  "lgbm_v3_lomo_cv": {
+    "n_models": 7,
+    "mean_top1_regret": 0.6318,
+    "mean_top2_regret": 0.3992,
+    "per_model": {
+      "gemma4-26b-a4b-dflash-i8": {
+        "top1_regret": 1.485,
+        "top2_regret": 1.485,
+        "n_trials": 6
+      },
+      "hy4-flash-iqr-v4": {
+        "top1_regret": 0.235,
+        "top2_regret": 0.11,
+        "n_trials": 20
+      },
+      "hy4-flash-moe": {
+        "top1_regret": 0.0,
+        "top2_regret": 0.0,
+        "n_trials": 3
+      },
+      "keptn/gemma4-31b-exl3": {
+        "top1_regret": 0.26,
+        "top2_regret": 0.26,
+        "n_trials": 9
+      },
+      "ling-3.0-tiny-iq8r": {
+        "top1_regret": 1.5449,
+        "top2_regret": 0.0412,
+        "n_trials": 6
+      },
+      "qwen3.8-27b-iq4r": {
+        "top1_regret": 0.6112,
+        "top2_regret": 0.6112,
+        "n_trials": 6
+      },
+      "qwen3.8-next-flash-iqr-v4": {
+        "top1_regret": 0.2866,
+        "top2_regret": 0.2866,
+        "n_trials": 6
+      }
+    }
+  },
+  "lgbm_v3_final_11arch_lomo_cv": {
+    "n_models": 13,
+    "mean_top1_regret": 0.671,
+    "mean_top2_regret": 0.2982,
+    "per_model": {
+      "flint-iq8r": {
+        "top1_regret": 0.2961,
+        "top2_regret": 0.0,
+        "n_trials": 3
+      },
+      "gemma4-26b-a4b-dflash-i8": {
+        "top1_regret": 1.485,
+        "top2_regret": 0.0,
+        "n_trials": 6
+      },
+      "gemma4-31b-exl3": {
+        "top1_regret": 1.7567,
+        "top2_regret": 1.7567,
+        "n_trials": 3
+      },
+      "hy4-flash-iqr-v4": {
+        "top1_regret": 0.235,
+        "top2_regret": 0.14,
+        "n_trials": 20
+      },
+      "hy4-flash-moe": {
+        "top1_regret": 0.0,
+        "top2_regret": 0.0,
+        "n_trials": 3
+      },
+      "inkling-2-mini-iq4r": {
+        "top1_regret": 0.0186,
+        "top2_regret": 0.0,
+        "n_trials": 3
+      },
+      "keptn/gemma4-31b-exl3": {
+        "top1_regret": 0.0,
+        "top2_regret": 0.0,
+        "n_trials": 9
+      },
+      "ling-3.0-tiny-iq8r": {
+        "top1_regret": 1.5449,
+        "top2_regret": 0.0412,
+        "n_trials": 6
+      },
+      "minicpm5-2b-iq8r": {
+        "top1_regret": 1.0407,
+        "top2_regret": 1.0407,
+        "n_trials": 3
+      },
+      "muse-glimmer-30b-iq4r-v4": {
+        "top1_regret": 0.3427,
+        "top2_regret": 0.0,
+        "n_trials": 3
+      },
+      "qwen3.6-35b-a3b-iq8r": {
+        "top1_regret": 0.0,
+        "top2_regret": 0.0,
+        "n_trials": 3
+      },
+      "qwen3.8-27b-iq4r": {
+        "top1_regret": 0.6112,
+        "top2_regret": 0.6112,
+        "n_trials": 6
+      },
+      "qwen3.8-next-flash-iqr-v4": {
+        "top1_regret": 1.392,
+        "top2_regret": 0.2866,
+        "n_trials": 6
+      }
+    }
+  }
+}

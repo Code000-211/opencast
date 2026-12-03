@@ -63,6 +63,14 @@ FEATURE_NAMES = [
     # Post-warmstart refinement & KL proxy (2)
     "mezo_steps",
     "prefill_kl",
+    # Decode-loop reasoning features + Phase-Split v0.6 params (7 -> LightGBM v3)
+    "think_token_ratio",
+    "decode_cosine_drift",
+    "loop_entropy",
+    "alpha_think",
+    "alpha_answer",
+    "think_ramp_start_k",
+    "cnp_clamp",
 ]
 
 
@@ -90,6 +98,11 @@ class SweepTrialRecord:
     ood_threshold: float = 0.45
     soft_blend_temp: float = 1.0
     mezo_steps: int = 0
+    # Phase-Split v0.6 parameters (LightGBM v3)
+    alpha_think: float = 0.045
+    alpha_answer: float = 0.018
+    think_ramp_start: int = 256
+    cnp_clamp: float = 0.16
 
 
 @dataclass(frozen=True)
@@ -115,6 +128,11 @@ class SurrogateSuggestion:
     ood_threshold: float = 0.45
     soft_blend_temp: float = 1.0
     mezo_steps: int = 0
+    # Phase-Split v0.6 parameters (LightGBM v3)
+    alpha_think: float = 0.045
+    alpha_answer: float = 0.018
+    think_ramp_start: int = 256
+    cnp_clamp: float = 0.16
 
 
 # Real empirically measured sweep trials from Gemma 4 31B EXL3 & HY4-Flash
@@ -176,6 +194,10 @@ def _encode_trial(
     ood_threshold: float = 0.45,
     soft_blend_temp: float = 1.0,
     mezo_steps: int = 0,
+    alpha_think: float = 0.045,
+    alpha_answer: float = 0.018,
+    think_ramp_start: int = 256,
+    cnp_clamp: float = 0.16,
 ) -> np.ndarray:
     return np.array([
         np.log2(max(8.0, float(profile.num_layers))),
@@ -206,6 +228,13 @@ def _encode_trial(
         float(soft_blend_temp),
         float(mezo_steps),
         float(prefill_kl),
+        float(getattr(profile, "think_token_ratio", 0.65)),
+        float(getattr(profile, "decode_cosine_drift", 0.18)),
+        float(getattr(profile, "loop_entropy", 0.55)),
+        float(alpha_think),
+        float(alpha_answer),
+        float(think_ramp_start) / 1000.0,
+        float(cnp_clamp),
     ], dtype=np.float64)
 
 
@@ -278,6 +307,10 @@ class LightGBMAutoOptimizer:
                 ood_threshold=t.ood_threshold,
                 soft_blend_temp=t.soft_blend_temp,
                 mezo_steps=t.mezo_steps,
+                alpha_think=t.alpha_think,
+                alpha_answer=t.alpha_answer,
+                think_ramp_start=t.think_ramp_start,
+                cnp_clamp=t.cnp_clamp,
             )
             for t in self.trials
         ], axis=0)
@@ -599,5 +632,136 @@ class LightGBMAutoOptimizer:
                 ood_threshold=float(d.get("ood_threshold", 0.45)),
                 soft_blend_temp=float(d.get("soft_blend_temp", 1.0)),
                 mezo_steps=int(d.get("mezo_steps", 0)),
+                alpha_think=float(d.get("alpha_think", 0.045)),
+                alpha_answer=float(d.get("alpha_answer", 0.018)),
+                think_ramp_start=int(d.get("think_ramp_start", 256)),
+                cnp_clamp=float(d.get("cnp_clamp", 0.16)),
             ))
         return cls(trials=trials)
+
+    def suggest_v06_phase_split(
+        self,
+        profile: ModelPrefillProfile,
+        *,
+        n_candidates: int = 512,
+        top_k: int = 1,
+        seed: int = 42,
+    ) -> list[SurrogateSuggestion]:
+        """LightGBM v3 Phase-Split UCB suggestion over `(alpha_think, alpha_answer,
+        think_ramp_start, cnp_clamp, window_frac, band_center_offset)`."""
+        if not self._models:
+            self.fit(seed=seed)
+        rng = np.random.default_rng(seed)
+        cands: list[dict[str, Any]] = []
+        rows: list[np.ndarray] = []
+        for _ in range(max(32, int(n_candidates))):
+            a_think = round(float(rng.choice([0.030, 0.040, 0.050, 0.060, 0.070, 0.080])), 4)
+            a_ans = round(float(rng.choice([0.012, 0.016, 0.020, 0.024, 0.028])), 4)
+            w_frac = round(float(rng.choice([0.125, 0.15, 0.18, 0.22, 0.25])), 4)
+            b_off = round(float(rng.choice([-0.05, 0.0, 0.02, 0.05])), 3)
+            ramp_s = int(rng.choice([128, 256, 384, 512]))
+            cnp = round(float(rng.choice([0.12, 0.15, 0.18, 0.22])), 3)
+            a_rel = round(0.5 * (a_think + a_ans), 4)
+            est_kl = min(0.5, 110.0 * (a_rel ** 2))
+            c = {
+                "alpha_rel": a_rel,
+                "window_frac": w_frac,
+                "band_center_offset": b_off,
+                "alpha_think": a_think,
+                "alpha_answer": a_ans,
+                "think_ramp_start": ramp_s,
+                "cnp_clamp": cnp,
+            }
+            cands.append(c)
+            rows.append(_encode_trial(
+                profile, a_rel, w_frac, "snr2_norm", est_kl,
+                method="shrinkage_lda", per_layer_norm_scale=True,
+                band_center_offset=b_off, cliff_guard_margin=0.06,
+                lda_shrinkage=0.15, orthogonalize_control=True,
+                token_pool="last", steering_mode="geodesic", gate_tau=0.055,
+                router_mode="ml_lgbm", router_layer_frac=0.38,
+                ood_threshold=0.35, soft_blend_temp=0.75, mezo_steps=6,
+                alpha_think=a_think, alpha_answer=a_ans,
+                think_ramp_start=ramp_s, cnp_clamp=cnp,
+            ))
+        X_cand = np.stack(rows, axis=0)
+        means, stds = self._predict_ensemble(X_cand)
+        ucbs = means + self.kappa * stds
+        order = np.argsort(ucbs)[::-1]
+        out: list[SurrogateSuggestion] = []
+        for idx in order[:top_k]:
+            c = cands[int(idx)]
+            win_w = max(4, min(14, int(round(profile.num_layers * c["window_frac"]))))
+            out.append(SurrogateSuggestion(
+                alpha_rel=c["alpha_rel"],
+                window_width=win_w,
+                weighting="snr2_norm",
+                method="shrinkage_lda",
+                per_layer_norm_scale=True,
+                predicted_mean=round(float(means[int(idx)]), 4),
+                predicted_std=round(float(stds[int(idx)]), 4),
+                ucb_score=round(float(ucbs[int(idx)]), 4),
+                band_center_offset=c["band_center_offset"],
+                cliff_guard_margin=0.06,
+                lda_shrinkage=0.15,
+                orthogonalize_control=True,
+                token_pool="last",
+                steering_mode="geodesic",
+                gate_tau=0.055,
+                router_mode="ml_lgbm",
+                router_layer_frac=0.38,
+                ood_threshold=0.35,
+                soft_blend_temp=0.75,
+                mezo_steps=6,
+                alpha_think=c["alpha_think"],
+                alpha_answer=c["alpha_answer"],
+                think_ramp_start=c["think_ramp_start"],
+                cnp_clamp=c["cnp_clamp"],
+            ))
+        return out
+
+    def evaluate_lomo_cv(self, seed: int = 42) -> dict[str, Any]:
+        """Leave-One-Model-Out cross-validation reporting Top-1 and Top-2 regret per unseen model."""
+        by_model: dict[str, list[SweepTrialRecord]] = {}
+        for t in self.trials:
+            by_model.setdefault(t.profile.model_id, []).append(t)
+        per_model: dict[str, dict[str, float]] = {}
+        r1_list, r2_list = [], []
+        for hold_id, hold_trials in sorted(by_model.items()):
+            if len(hold_trials) < 2:
+                continue
+            train_trials = [t for t in self.trials if t.profile.model_id != hold_id]
+            if len(train_trials) < 4:
+                continue
+            sub = LightGBMAutoOptimizer(
+                trials=train_trials, n_ensemble=self.n_ensemble, kappa=0.0, objective_mode=self.objective_mode
+            )
+            sub.fit(seed=seed)
+            X_h = np.stack([
+                _encode_trial(
+                    t.profile, t.alpha_rel, t.window_frac, t.weighting, t.prefill_kl,
+                    method=t.method, per_layer_norm_scale=t.per_layer_norm_scale,
+                    band_center_offset=t.band_center_offset, cliff_guard_margin=t.cliff_guard_margin,
+                    lda_shrinkage=t.lda_shrinkage, orthogonalize_control=t.orthogonalize_control,
+                    token_pool=t.token_pool, steering_mode=t.steering_mode, gate_tau=t.gate_tau,
+                    router_mode=t.router_mode, router_layer_frac=t.router_layer_frac,
+                    ood_threshold=t.ood_threshold, soft_blend_temp=t.soft_blend_temp,
+                    mezo_steps=t.mezo_steps, alpha_think=t.alpha_think, alpha_answer=t.alpha_answer,
+                    think_ramp_start=t.think_ramp_start, cnp_clamp=t.cnp_clamp,
+                )
+                for t in hold_trials
+            ], axis=0)
+            preds, _ = sub._predict_ensemble(X_h)
+            order = np.argsort(preds)[::-1]
+            best_true = max(t.pareto_score for t in hold_trials)
+            reg1 = max(0.0, best_true - hold_trials[int(order[0])].pareto_score)
+            reg2 = max(0.0, best_true - max(hold_trials[int(order[0])].pareto_score, hold_trials[int(order[1])].pareto_score))
+            r1_list.append(reg1)
+            r2_list.append(reg2)
+            per_model[hold_id] = {"top1_regret": round(reg1, 4), "top2_regret": round(reg2, 4), "n_trials": len(hold_trials)}
+        return {
+            "n_models": len(per_model),
+            "mean_top1_regret": round(float(np.mean(r1_list)), 4) if r1_list else 0.0,
+            "mean_top2_regret": round(float(np.mean(r2_list)), 4) if r2_list else 0.0,
+            "per_model": per_model,
+        }
