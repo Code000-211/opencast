@@ -1,0 +1,91 @@
+{
+ "source": "Hy4-Flash Terminal-Bench 2.1, stock vs add (89 tasks); all tasks finished without timeout in both arms",
+ "selection": "stock wall <= ~290 s, 4 controls/guards + 6 mid (4-8k tok) + 7 long (>8k tok)",
+ "tasks": [
+  {
+   "task": "log-summary-date-ranges",
+   "role": "control_short",
+   "why": "755 -> 768 tok (+2%): nothing to cut, steering must not hurt"
+  },
+  {
+   "task": "openssl-selfsigned-cert",
+   "role": "control_short",
+   "why": "1683 -> 2185 tok (+30%): vector made a short task longer"
+  },
+  {
+   "task": "hf-model-inference",
+   "role": "control_hurt",
+   "why": "2596 -> 3776 tok (+45%), 9 -> 19 turns: vector hurt"
+  },
+  {
+   "task": "kv-store-grpc",
+   "role": "quality_guard",
+   "why": "3479 -> 1923 tok (-45%) but 1/1 -> 1/0 solved: regression check"
+  },
+  {
+   "task": "fix-git",
+   "role": "mid",
+   "why": "4392 -> 2005 tok (-54%), easy"
+  },
+  {
+   "task": "modernize-scientific-stack",
+   "role": "mid",
+   "why": "4961 -> 1655 tok (-67%)"
+  },
+  {
+   "task": "db-wal-recovery",
+   "role": "mid",
+   "why": "6155 -> 2448 tok (-60%)"
+  },
+  {
+   "task": "sparql-university",
+   "role": "mid",
+   "why": "7018 -> 2508 tok (-64%), hard"
+  },
+  {
+   "task": "cancel-async-tasks",
+   "role": "mid",
+   "why": "7756 -> 3188 tok (-59%), hard"
+  },
+  {
+   "task": "git-leak-recovery",
+   "role": "mid",
+   "why": "7728 -> 1826 tok (-76%), 18 -> 8 turns"
+  },
+  {
+   "task": "merge-diff-arc-agi-task",
+   "role": "long",
+   "why": "9272 -> 4455 tok (-52%)"
+  },
+  {
+   "task": "sqlite-with-gcov",
+   "role": "long",
+   "why": "9253 -> 2585 tok (-72%), 25 turns"
+  },
+  {
+   "task": "custom-memory-heap-crash",
+   "role": "long",
+   "why": "8667 -> 3622 tok (-58%), 34 turns"
+  },
+  {
+   "task": "bn-fit-modify",
+   "role": "long",
+   "why": "9665 -> 2530 tok (-74%), hard"
+  },
+  {
+   "task": "pytorch-model-recovery",
+   "role": "long",
+   "why": "12052 -> 3829 tok (-68%), 24 turns"
+  },
+  {
+   "task": "pytorch-model-cli",
+   "role": "long",
+   "why": "13905 -> 4999 tok (-64%)"
+  },
+  {
+   "task": "regex-log",
+   "role": "long",
+   "why": "16352 -> 4164 tok (-75%)"
+  }
+ ]
+}

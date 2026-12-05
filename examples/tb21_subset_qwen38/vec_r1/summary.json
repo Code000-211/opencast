@@ -1,0 +1,18 @@
+{
+  "models": {
+    "local/qwen38-27b": {
+      "solved": 15,
+      "total": 17,
+      "pass_pct": 88.24,
+      "timeouts": 1,
+      "infra_errors": 0,
+      "sum_wall_s": 3750.5,
+      "sum_turns": 238,
+      "sum_out_tok": 189648,
+      "sum_think_chars": 422955,
+      "zero_think_turns": 1,
+      "cjk_chars": 0,
+      "tool_errors": 40
+    }
+  }
+}
