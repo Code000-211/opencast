@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -20,7 +21,9 @@ from typing import Any
 
 import numpy as np
 
-for p in ("/tmp/opencast_live", "/tmp", str(Path(__file__).resolve().parent)):
+WORK_ROOT = Path(os.environ.get("OPENCAST_WORK", "/home/code/opencast_work"))
+
+for p in (str(WORK_ROOT / "opencast_live"), str(WORK_ROOT), str(Path(__file__).resolve().parent)):
     if Path(p).exists() and p not in sys.path:
         sys.path.insert(0, p)
 
@@ -36,7 +39,7 @@ from opencast.optimize.scorers import detect_degeneration, verify_python_code_pr
 
 suite.MODEL_NAME = "hy4-flash"
 MAX_TOK = 8192
-OUT = Path("/tmp/opencast_hy4flash_calib")
+OUT = WORK_ROOT / "opencast_hy4flash_calib"
 STATE = OUT / "calib_state.json"
 REPS = 2
 

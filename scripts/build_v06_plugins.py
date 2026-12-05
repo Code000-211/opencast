@@ -12,7 +12,8 @@ import subprocess
 
 CXX = "/home/code/rocm-repeatable/lib/llvm/bin/clang++"
 HIPFLAGS = os.environ["HIPFLAGS"].split()
-ROOT = "/tmp/v06_plug"
+WORK_ROOT = os.environ.get("OPENCAST_WORK", "/home/code/opencast_work")
+ROOT = f"{WORK_ROOT}/v06_plug"
 DEST = "/home/code/gemma4_bin/radiance_home/architectures"
 FLAGS = ["-std=c++20", "-O3", "-DNDEBUG", "-fPIC", "-shared"] + HIPFLAGS + [
     f"-I{ROOT}/inc", f"-I{ROOT}/abi", f"-I{ROOT}/arch/common",

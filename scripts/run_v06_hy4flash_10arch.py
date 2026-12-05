@@ -32,7 +32,9 @@ from typing import Any
 
 import numpy as np
 
-for p in ("/tmp/opencast_live", "/tmp", str(Path(__file__).resolve().parents[1])):
+WORK_ROOT = Path(os.environ.get("OPENCAST_WORK", "/home/code/opencast_work"))
+
+for p in (str(WORK_ROOT / "opencast_live"), str(WORK_ROOT), str(Path(__file__).resolve().parents[1])):
     if Path(p).exists() and p not in sys.path:
         sys.path.insert(0, p)
 
@@ -63,9 +65,9 @@ from opencast.optimize.scorers import detect_degeneration
 
 RAD_BIN = "/home/code/gemma4_bin/radiance"
 RAD_HOME = "/home/code/gemma4_bin/radiance_home"
-V05_ROOT = Path("/tmp/opencast_v05_2k_10arch_packs")
-OUT_ROOT = Path("/tmp/opencast_v06_10arch")
-HY4_HIST_ROOT = Path("/tmp/hy4flash_historical")
+V05_ROOT = WORK_ROOT / "opencast_v05_2k_10arch_packs"
+OUT_ROOT = WORK_ROOT / "opencast_v06_10arch"
+HY4_HIST_ROOT = WORK_ROOT / "hy4flash_historical"
 LGBM_V3_DB = OUT_ROOT / "lgbm_v3_db.jsonl"
 STATE_PATH = OUT_ROOT / "v06_pipeline_state.json"
 
@@ -151,9 +153,12 @@ def start_radiance(
     decode_tap_dir: str | None = None,
     decode_stride: int = 8,
     tap_dir: str | None = None,
+    max_model_len: int = 8192,
 ) -> tuple[subprocess.Popen, Any]:
-    yaml_p = Path(f"/tmp/serve_v06_{spec['name']}_{port}_{tag}.yaml")
-    log_p = Path(f"/tmp/rad_v06_{spec['name']}_{port}_{tag}.log")
+    run_dir = WORK_ROOT / "run"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    yaml_p = run_dir / f"serve_v06_{spec['name']}_{port}_{tag}.yaml"
+    log_p = run_dir / f"rad_v06_{spec['name']}_{port}_{tag}.log"
     yaml_p.write_text(
         f"server:\n"
         f"  host: 127.0.0.1\n"
@@ -166,7 +171,7 @@ def start_radiance(
         f"  target:\n"
         f"    model: {spec['path']}\n"
         f"    tp: {spec['tp']}\n"
-        f"    max-model-len: 8192\n"
+        f"    max-model-len: {max_model_len}\n"
         f"    max-num-seqs: 4\n"
         f"    mm-max-patches: 0\n"
         f"    control-vector: off\n",
@@ -505,8 +510,8 @@ def tune_single_model(
     mdir.mkdir(parents=True, exist_ok=True)
 
     # --- Step A: On-Policy Decode-Contrastive Tapping (Stock Long vs Concise Short) ---
-    tap_long = Path(f"/tmp/dtap_long_{mn}")
-    tap_short = Path(f"/tmp/dtap_short_{mn}")
+    tap_long = WORK_ROOT / "taps" / f"dtap_long_{mn}"
+    tap_short = WORK_ROOT / "taps" / f"dtap_short_{mn}"
     shutil.rmtree(tap_long, ignore_errors=True)
     shutil.rmtree(tap_short, ignore_errors=True)
     tap_long.mkdir(parents=True)

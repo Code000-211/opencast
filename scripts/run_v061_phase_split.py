@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import os
 import re
 import struct
 import sys
@@ -27,7 +28,9 @@ from typing import Any
 
 import numpy as np
 
-for p in ("/tmp/opencast_live", "/tmp", str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)):
+WORK_ROOT = Path(os.environ.get("OPENCAST_WORK", "/home/code/opencast_work"))
+
+for p in (str(WORK_ROOT / "opencast_live"), str(WORK_ROOT), str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)):
     if Path(p).exists() and p not in sys.path:
         sys.path.insert(0, p)
 
@@ -50,9 +53,9 @@ from opencast.optimize.hard_frontier_eval import FRONTIER_CODE, FRONTIER_MATH  #
 from opencast.optimize.heldout_eval import check_math_exact  # noqa: E402
 from opencast.optimize.scorers import detect_degeneration, verify_python_code_probe  # noqa: E402
 
-OUT_ROOT = Path("/tmp/opencast_v061")
+OUT_ROOT = WORK_ROOT / "opencast_v061"
 STATE_PATH = OUT_ROOT / "v061_state.json"
-V06_ROOT = Path("/tmp/opencast_v06_10arch")  # previous run: holds decode-contrastive expert directions
+V06_ROOT = WORK_ROOT / "opencast_v06_10arch"  # previous run: holds decode-contrastive expert directions
 ALL_MODELS = ANCHOR_MODELS + ROLLOUT_MODELS
 
 # (alpha_think, think_ramp_start). alpha_answer is 0 (answer phase unsteered) in this iteration.

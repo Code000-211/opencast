@@ -21,7 +21,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-for p in ("/tmp/opencast_live", "/tmp", str(Path(__file__).resolve().parent)):
+WORK_ROOT = Path(os.environ.get("OPENCAST_WORK", "/home/code/opencast_work"))
+
+for p in (str(WORK_ROOT / "opencast_live"), str(WORK_ROOT), str(Path(__file__).resolve().parent)):
     if Path(p).exists() and p not in sys.path:
         sys.path.insert(0, p)
 
@@ -31,7 +33,7 @@ suite.MODEL_NAME = "hy4-flash"
 BIN = "/home/code/cast_v3_bin/radiance"
 BASE_HOME = "/home/code/cast_v3_bin/radiance_home"
 MODEL = "/home/code/models/hy4-flash-iqr-v4/hy4-flash-iqr-v4-u3.rad"
-OUT = Path("/tmp/opencast_hy4flash_suite")
+OUT = WORK_ROOT / "opencast_hy4flash_suite"
 STATE = OUT / "hy4flash_state.json"
 ARMS = {
     "stock": None,

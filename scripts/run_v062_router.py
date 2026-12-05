@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -26,7 +27,9 @@ from typing import Any
 
 import numpy as np
 
-for p in ("/tmp/opencast_live", "/tmp", str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)):
+WORK_ROOT = Path(os.environ.get("OPENCAST_WORK", "/home/code/opencast_work"))
+
+for p in (str(WORK_ROOT / "opencast_live"), str(WORK_ROOT), str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)):
     if Path(p).exists() and p not in sys.path:
         sys.path.insert(0, p)
 
@@ -44,9 +47,9 @@ from opencast.export.ocv6_bundle import Ocv6ExportConfig, export_ocv6_bundle  # 
 from opencast.router.dataset import generate_large_calibration_corpus  # noqa: E402
 from opencast.router.linear_router import LinearRouter, train_linear_router  # noqa: E402
 
-OUT_ROOT = Path("/tmp/opencast_v062")
+OUT_ROOT = WORK_ROOT / "opencast_v062"
 STATE_PATH = OUT_ROOT / "v062_state.json"
-V05_ROOT = Path("/tmp/opencast_v05_2k_10arch_packs")
+V05_ROOT = WORK_ROOT / "opencast_v05_2k_10arch_packs"
 V061_STATE = V061_ROOT / "v061_state.json"
 
 # EXTENDED_8_ROUTES order: 0 anti_overthink, 1 code_rigor, 2 anti_slop, 3 concise_direct,
@@ -63,7 +66,7 @@ def load_bf16_rows(path: Path, hidden: int) -> np.ndarray:
 
 
 def tap_features(spec: dict[str, Any], gpus: str, prompts: list[str], layers: list[int], hidden: int) -> dict[int, np.ndarray]:
-    tap_dir = Path(f"/tmp/rtap_{spec['name']}")
+    tap_dir = WORK_ROOT / "taps" / f"rtap_{spec['name']}"
     import shutil
     shutil.rmtree(tap_dir, ignore_errors=True)
     tap_dir.mkdir(parents=True)
