@@ -434,7 +434,7 @@ def _extract_decode_contrastive(
         res = cal.extract_decode_contrastive_vectors(
             rollout_records,
             band_taps,
-            fallback_prompt_vecs=fallback_dir_by_layer,
+            fallback_prompt_vecs={"anti_overthink": fallback_dir_by_layer},
         )
         return {
             "anti_overthink": res.anti_overthink,
@@ -456,18 +456,19 @@ def _export_v3_or_v2_bundle(
     expert_target_cos: np.ndarray | None = None,
     think_exit_dirs: dict[int, np.ndarray] | None = None,
     loop_brake_dirs: dict[int, np.ndarray] | None = None,
-    soft_top2_tau: float = 0.25,
+    soft_top2_tau: float = 0.0,
     soft_top2_min_ratio: float = 0.35,
+    drift_window: int = 0,
     think_exit_start: int = 256,
-    think_exit_scale: float = 0.035,
+    think_exit_scale: float = 0.0,
     loop_brake_thresh: float = 0.94,
-    loop_brake_scale: float = 0.040,
+    loop_brake_scale: float = 0.0,
 ) -> Path:
     """Export a genuine `.ocv6` v3 bundle via `Ocv6V3Config` + `export_ocv6_v3_bundle`."""
     v3 = Ocv6V3Config(
         soft_top2_tau=float(soft_top2_tau),
         soft_top2_min_ratio=float(soft_top2_min_ratio),
-        drift_window=8,
+        drift_window=int(drift_window),
         drift_cos_thresh=0.85,
         think_exit_start=int(think_exit_start),
         think_exit_scale=float(think_exit_scale),
@@ -491,6 +492,40 @@ def _export_v3_or_v2_bundle(
     )
 
 
+def _route_to_specialist_bank(route_name: str) -> str | None:
+    """Map a CAST v3 profile `route_name` to its neutral prompt bank in `SPECIALIST_PROMPT_BANKS`."""
+    if route_name in SPECIALIST_PROMPT_BANKS:
+        return route_name
+    aliases = {
+        "prose_creative": "prose_bilingual",
+        "general_qa": "general_direct",
+        "code_tech": "code_rigor",
+    }
+    mapped = aliases.get(route_name)
+    if mapped and mapped in SPECIALIST_PROMPT_BANKS:
+        return mapped
+    return None
+
+
+def _pick_anti_overthink_route(
+    route_names: tuple[str, ...] | list[str],
+    route_map: list[list[int]],
+) -> int | None:
+    """Pick a target route index for `long_gen` turns whose think slot is `0` (`anti_overthink`).
+
+    Never returns a `[-1, -1, -1]` bypass route.
+    """
+    preferred = ("anti_overthink", "general_qa", "structured_extraction", "source_grounded")
+    active = [i for i, row in enumerate(route_map) if int(row[1]) == 0]
+    if not active:
+        return None
+    for pref in preferred:
+        for i in active:
+            if i < len(route_names) and route_names[i] == pref:
+                return i
+    return active[0]
+
+
 def _compute_ood_basis(X: np.ndarray, rank: int = 32) -> np.ndarray:
     Xc = np.asarray(X, dtype=np.float64)
     Xc = Xc - np.mean(Xc, axis=0, keepdims=True)
@@ -505,13 +540,13 @@ def _strict_zero_regression_prune(
     route_map: list[list[int]],
     expert_alpha_answer: np.ndarray,
     *,
+    profile_name: str = "opencast_default",
     tolerance: float = 0.015,
 ) -> tuple[list[list[int]], np.ndarray, list[int]]:
     """Strict HY4-Flash Zero-Regression Gate (`tolerance=0.015`).
 
     Delegates directly to `eval_multidomain_experts.compute_pruned_route_map(..., strict_v07=True)`
-    when metrics match the eval harness schema, with a compatible adapter for simplified
-    `{"domains": {dom: {"score", "mean_tokens"}}}` dicts.
+    with profile-specific `route_domain_map=get_route_domain_map(profile_name)`.
     """
     pruned_alphas = np.asarray(expert_alpha_answer, dtype=np.float32).copy()
     ev = _load_eval_module()
@@ -522,23 +557,35 @@ def _strict_zero_regression_prune(
             for dname, dvals in doms.items():
                 if not isinstance(dvals, dict):
                     continue
-                sc = float(dvals.get("primary_score", dvals.get("score", 0.5)))
-                tok = float(dvals.get("avg_tokens", dvals.get("mean_tokens", 500.0)))
+                sc = float(dvals.get("score", dvals.get("primary_score", 0.5)))
+                tok = float(
+                    dvals.get(
+                        "mean_total_tok",
+                        dvals.get("avg_tokens", dvals.get("mean_tokens", 500.0)),
+                    )
+                )
                 norm_doms[dname] = {
                     **dvals,
                     "primary_score": sc,
                     "score": sc,
+                    "mean_total_tok": tok,
                     "avg_tokens": tok,
                     "mean_tokens": tok,
                 }
             return {"domains": norm_doms, "macro_score": float(m.get("macro_score", 0.5))}
 
+        rd_map = (
+            ev.get_route_domain_map(profile_name)
+            if hasattr(ev, "get_route_domain_map")
+            else None
+        )
         pruned_rmap, report = ev.compute_pruned_route_map(
             _normalize_metrics(stock_metrics),
             _normalize_metrics(steered_metrics),
             route_map,
             tolerance=tolerance,
             strict_v07=True,
+            route_domain_map=rd_map,
         )
         pruned_routes = [int(r) for r in (report.get("pruned_routes") or [])]
         for r_idx in pruned_routes:
@@ -574,34 +621,16 @@ def run_phase0_setup(
         151668 if dry_run else _detect_think_end_id(base_url, model_name=model_id)
     )
 
-    # Warmstart from LightGBM v3 Meta-DB if present
+    # Lean, honest defaults in Phase 0 (do NOT query LightGBM with dummy hidden_dim/norm;
+    # real measured features are applied in Phase 1).
     warmstart: dict[str, Any] = {
         "alpha_think": 0.050,
         "alpha_answer": 0.016,
         "think_ramp_start": 256,
         "cnp_clamp": 0.16,
         "window_width": 6,
+        "source": "lean_defaults",
     }
-    if meta_db_path.exists():
-        opt = LightGBMAutoOptimizer.load_db(meta_db_path)
-        opt.fit(seed=42)
-        prior_prof = ModelPrefillProfile(
-            model_id=model_id,
-            num_layers=int(spec.get("num_layers", 36)),
-            hidden_dim=4096,
-            median_h_norm=50.0,
-            norm_style=str(spec.get("norm_style", "pre_norm")),
-        )
-        sug = opt.suggest_v06_phase_split(prior_prof, n_candidates=256, top_k=1, seed=42)[0]
-        warmstart = {
-            "alpha_think": sug.alpha_think,
-            "alpha_answer": sug.alpha_answer,
-            "think_ramp_start": sug.think_ramp_start,
-            "cnp_clamp": sug.cnp_clamp,
-            "window_width": sug.window_width,
-            "backend": opt.backend,
-            "n_db_trials": len(opt.trials),
-        }
 
     payload = {
         "model_id": model_id,
@@ -620,6 +649,8 @@ def run_phase1_layer_band(
     taps_by_layer: dict[int, np.ndarray],
     labels: np.ndarray,
     band_width: int = 6,
+    meta_db_path: Path | None = None,
+    spec: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if state.is_done("phase1_band"):
         return state.get_phase("phase1_band")
@@ -638,6 +669,41 @@ def run_phase1_layer_band(
     layer_means = np.stack([np.mean(taps_by_layer[l], axis=0) for l in lids], axis=0)
     decode_drift = compute_decode_cosine_drift(layer_means)
 
+    warmstart: dict[str, Any] = {
+        "alpha_think": 0.050,
+        "alpha_answer": 0.016,
+        "think_ramp_start": 256,
+        "cnp_clamp": 0.16,
+        "window_width": hi_l - lo_l + 1,
+        "source": "lean_defaults",
+    }
+    if meta_db_path is not None and meta_db_path.exists():
+        opt = LightGBMAutoOptimizer.load_db(meta_db_path)
+        opt.fit(seed=42)
+        measured_prof = ModelPrefillProfile(
+            model_id=model_id,
+            num_layers=int((spec or {}).get("num_layers", max(hi_l + 1, 36))),
+            hidden_dim=hidden_dim,
+            median_h_norm=median_h_norm,
+            norm_style=str((spec or {}).get("norm_style", "pre_norm")),
+            snr_width_frac=float(phys.get("snr_width_frac", 0.25)),
+            h_norm_growth_ratio=float(phys.get("h_norm_growth_ratio", 2.0)),
+            effective_rank_ratio=float(phys.get("effective_rank_ratio", 0.35)),
+            stock_trunc_rate=float(phys.get("stock_trunc_rate", 0.20)),
+            decode_cosine_drift=decode_drift,
+        )
+        sug = opt.suggest_v06_phase_split(measured_prof, n_candidates=256, top_k=1, seed=42)[0]
+        warmstart = {
+            "alpha_think": sug.alpha_think,
+            "alpha_answer": sug.alpha_answer,
+            "think_ramp_start": sug.think_ramp_start,
+            "cnp_clamp": sug.cnp_clamp,
+            "window_width": sug.window_width,
+            "backend": opt.backend,
+            "n_db_trials": len(opt.trials),
+            "source": "lgbm_v3_measured_phase1",
+        }
+
     payload = {
         "steering_band": [lo_l, hi_l],
         "band_layers": list(range(lo_l, hi_l + 1)),
@@ -646,10 +712,98 @@ def run_phase1_layer_band(
         "median_h_norm": median_h_norm,
         "decode_cosine_drift": decode_drift,
         "physical_features": phys,
+        "warmstart": warmstart,
         "layer_scores": {str(k): float(v) for k, v in (res.get("layer_scores") or {}).items()},
     }
     state.mark_done("phase1_band", payload)
     return payload
+
+
+def _tap_neutral_user_prompts(
+    model_name: str,
+    bank_names: list[str],
+    *,
+    router_layer: int,
+    hidden_dim: int,
+    tap_dir: Path,
+    raw_tap_dir: Path,
+    port: int,
+    gpus: str,
+) -> dict[str, np.ndarray]:
+    """Tap neutral user-only prompts (empty system prompt) strictly at `router_layer`.
+
+    Prevents system-prompt leakage into the `LinearRouter` while caching each bank
+    atomically under `<tap_dir>/<bank>_neutral_L<router_layer>.npz`.
+    """
+    import shutil
+    from scripts.extract_cast_v3_profiles import load_bf16_layer_rows  # noqa: E402
+    from scripts.run_v06_hy4flash_10arch import start_radiance, stop_radiance  # noqa: E402
+
+    tap_dir.mkdir(parents=True, exist_ok=True)
+    out: dict[str, np.ndarray] = {}
+    missing: list[str] = []
+    for bname in bank_names:
+        cache_p = tap_dir / f"{bname}_neutral_L{router_layer}.npz"
+        bank = SPECIALIST_PROMPT_BANKS[bname]
+        if cache_p.exists():
+            z = np.load(cache_p)
+            arr = np.asarray(z["X"], dtype=np.float32)
+            if arr.shape == (len(bank), hidden_dim):
+                out[bname] = arr
+                continue
+        missing.append(bname)
+
+    if not missing:
+        return out
+
+    spec_cfg = {"name": model_name, **MODEL_SPECS[model_name]}
+    shutil.rmtree(raw_tap_dir, ignore_errors=True)
+    raw_tap_dir.mkdir(parents=True, exist_ok=True)
+    spans: list[tuple[str, int, int]] = []
+    total_rows = 0
+    proc = log_f = None
+    try:
+        proc, log_f = start_radiance(
+            spec_cfg,
+            port,
+            gpus,
+            tag=f"neutral_router_L{router_layer}",
+            tap_dir=str(raw_tap_dir),
+            max_model_len=4096,
+        )
+        for bname in missing:
+            bank = SPECIALIST_PROMPT_BANKS[bname]
+            start_row = total_rows
+            for pair in bank.pairs:
+                body = {
+                    "model": "target",
+                    "messages": [{"role": "user", "content": pair.prompt}],
+                    "max_tokens": 1,
+                    "temperature": 0.0,
+                }
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/v1/chat/completions",
+                    data=json.dumps(body).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=300) as resp:
+                    resp.read()
+                total_rows += 1
+            spans.append((bname, start_row, len(bank)))
+    finally:
+        stop_radiance(proc, log_f)
+
+    bf16_p = raw_tap_dir / f"layer_{router_layer:02d}.bf16"
+    mat = load_bf16_layer_rows(bf16_p, total_rows, hidden_dim)
+    for bname, start_row, n_rows in spans:
+        X_b = mat[start_row : start_row + n_rows].copy()
+        staging = tap_dir / f".{bname}_neutral_L{router_layer}.staging.npz"
+        target = tap_dir / f"{bname}_neutral_L{router_layer}.npz"
+        np.savez(staging, X=X_b, router_layer=np.int32(router_layer))
+        staging.replace(target)
+        out[bname] = X_b
+    shutil.rmtree(raw_tap_dir, ignore_errors=True)
+    return out
 
 
 def run_phase2_extract_and_bundle(
@@ -661,8 +815,8 @@ def run_phase2_extract_and_bundle(
     phase1: dict[str, Any],
     pos_taps_by_specialist: dict[str, dict[int, np.ndarray]],
     neg_taps_by_specialist: dict[str, dict[int, np.ndarray]],
-    router_X: np.ndarray,
-    router_Y: np.ndarray,
+    neutral_taps_by_bank: dict[str, np.ndarray],
+    long_gen_router_taps: np.ndarray | None,
     rollout_records: list[dict[str, Any]],
     rollout_taps_by_layer: dict[int, np.ndarray],
     seed: int = 42,
@@ -675,7 +829,7 @@ def run_phase2_extract_and_bundle(
     hidden_dim = int(phase1["hidden_dim"])
     router_layer = int(phase1["router_layer"])
     think_end_id = int(phase0["think_end_id"])
-    warm = phase0["warmstart"]
+    warm = phase1.get("warmstart") or phase0["warmstart"]
     num_layers = int(phase0["spec"].get("num_layers", max(hi_l + 1, 36)))
 
     # 1. Deduplicate unique specialists across requested profiles
@@ -705,26 +859,68 @@ def run_phase2_extract_and_bundle(
         rollout_records, rollout_taps_by_layer, band_layers, fb_anti
     )
 
-    # 4. Train Multi-Domain + Agentic LinearRouter & OOD basis
-    router = train_linear_router(router_X, router_Y, seed=seed)
-    ood_basis = _compute_ood_basis(router_X, rank=min(32, router_X.shape[0], hidden_dim))
-    router_npz = state.model_work_dir / "router_v07.npz"
-    np.savez(
-        router_npz,
-        mu=router.mu,
-        W=router.W,
-        b=router.b,
-        ood_basis=ood_basis,
-    )
-
-    # 5. For each profile: Löwdin orthogonalize, compute expert_target_cos, emit init .ocv6 v3
+    # 4. For each profile: train per-profile LinearRouter on neutral user-only taps at EXACT
+    #    `router_layer`, Löwdin orthogonalize experts, compute expert_target_cos, emit init .ocv6 v3
     bundles_dir = state.model_work_dir / "bundles"
     bundles_dir.mkdir(parents=True, exist_ok=True)
     profile_artifacts: dict[str, Any] = {}
+    router_metrics_by_profile: dict[str, Any] = {}
 
     for pname in profiles:
         prof = get_profile(pname)
         expert_names = list(prof.expert_names)
+        route_names = list(prof.route_names)
+        route_map = np.asarray(build_route_map_matrix(pname), dtype=np.int32).tolist()
+        R = len(route_map)
+
+        # Build per-profile neutral user-only router training matrix at exact `router_layer`
+        rx_parts: list[np.ndarray] = []
+        ry_parts: list[np.ndarray] = []
+        for ri, rname in enumerate(route_names):
+            bname = _route_to_specialist_bank(rname)
+            if bname is None or bname not in neutral_taps_by_bank:
+                continue
+            X_r = np.asarray(neutral_taps_by_bank[bname], dtype=np.float32)
+            Y_r = np.zeros((X_r.shape[0], R), dtype=np.float32)
+            # Bypass routes ([-1, -1, -1]) get all-zero target so router learns bypass cleanly
+            if any(int(x) >= 0 for x in route_map[ri]):
+                Y_r[:, ri] = 1.0
+            rx_parts.append(X_r)
+            ry_parts.append(Y_r)
+
+        long_gen_route_idx = _pick_anti_overthink_route(route_names, route_map)
+        long_gen_route_name = (
+            route_names[long_gen_route_idx]
+            if long_gen_route_idx is not None and long_gen_route_idx < len(route_names)
+            else None
+        )
+        if long_gen_router_taps is not None and long_gen_route_idx is not None and len(long_gen_router_taps) > 0:
+            X_ag = np.asarray(long_gen_router_taps[:120], dtype=np.float32)
+            Y_ag = np.zeros((X_ag.shape[0], R), dtype=np.float32)
+            Y_ag[:, long_gen_route_idx] = 1.0
+            rx_parts.append(X_ag)
+            ry_parts.append(Y_ag)
+            print(
+                f"  [router:{pname}] router_layer={router_layer}, mapped {len(X_ag)} long_gen turns -> "
+                f"route {long_gen_route_idx} ('{long_gen_route_name}', map={route_map[long_gen_route_idx]})",
+                flush=True,
+            )
+
+        router_X = np.concatenate(rx_parts, axis=0)
+        router_Y = np.concatenate(ry_parts, axis=0)
+        prof_router = train_linear_router(router_X, router_Y, route_names=route_names, seed=seed)
+        ood_basis = _compute_ood_basis(router_X, rank=min(32, router_X.shape[0], hidden_dim))
+        prof_router_npz = bundles_dir / f"{model_id}_v07_{pname}_router.npz"
+        np.savez(
+            prof_router_npz,
+            mu=prof_router.mu,
+            W=prof_router.W,
+            b=prof_router.b,
+            ood_basis=ood_basis,
+            router_layer=np.int32(router_layer),
+        )
+        router_metrics_by_profile[pname] = prof_router.metrics
+
         expert_dirs: dict[int, np.ndarray] = {}
         for lid in band_layers:
             vec_dict = {
@@ -748,18 +944,6 @@ def run_phase2_extract_and_bundle(
             band_layers,
             percentile=65.0,
         )
-        route_map = np.asarray(build_route_map_matrix(pname), dtype=np.int32).tolist()
-        # Align router rows to route_map length if needed
-        R = len(route_map)
-        if router.W.shape[0] != R:
-            W_adj = np.zeros((R, hidden_dim), dtype=np.float32)
-            b_adj = np.zeros((R,), dtype=np.float32)
-            m = min(R, router.W.shape[0])
-            W_adj[:m] = router.W[:m]
-            b_adj[:m] = router.b[:m]
-            prof_router = LinearRouter(mu=router.mu, W=W_adj, b=b_adj, metrics=router.metrics)
-        else:
-            prof_router = router
 
         exp_alphas = np.full(
             (len(expert_names),), float(warm["alpha_answer"]), dtype=np.float32
@@ -788,8 +972,10 @@ def run_phase2_extract_and_bundle(
             expert_target_cos=target_cos,
             think_exit_dirs=dec_vecs["think_exit"],
             loop_brake_dirs=dec_vecs["loop_brake"],
-            soft_top2_tau=1.0,
-            soft_top2_min_ratio=0.35,
+            soft_top2_tau=0.0,
+            drift_window=0,
+            think_exit_scale=0.0,
+            loop_brake_scale=0.0,
         )
 
         # Save per-profile vectors + target_cos so Phase 3 can re-export pruned bundles on resume
@@ -805,7 +991,13 @@ def run_phase2_extract_and_bundle(
         )
         profile_artifacts[pname] = {
             "expert_names": expert_names,
+            "route_names": route_names,
             "route_map": route_map,
+            "router_layer": router_layer,
+            "router_npz": str(prof_router_npz),
+            "router_metrics": prof_router.metrics,
+            "long_gen_target_route": long_gen_route_idx,
+            "long_gen_target_route_name": long_gen_route_name,
             "init_bundle": str(init_bundle),
             "vectors_npz": str(vec_npz),
             "median_target_cos": round(float(np.median(target_cos)), 4),
@@ -814,8 +1006,8 @@ def run_phase2_extract_and_bundle(
     payload = {
         "unique_specialists_count": len(unique_specialists),
         "unique_specialists": unique_specialists,
-        "router_npz": str(router_npz),
-        "router_metrics": router.metrics,
+        "router_layer": router_layer,
+        "router_metrics": router_metrics_by_profile,
         "profiles": profile_artifacts,
     }
     state.mark_done("phase2_extract", payload)
@@ -838,24 +1030,23 @@ def run_phase3_sweep_and_prune(
         return state.get_phase("phase3_sweep")
 
     stock_metrics = eval_fn("stock", None, {})
-    r_npz = np.load(phase2["router_npz"])
-    base_router = LinearRouter(
-        mu=r_npz["mu"], W=r_npz["W"], b=r_npz["b"]
-    )
-    ood_basis = r_npz["ood_basis"]
 
     lo_l, hi_l = int(phase1["steering_band"][0]), int(phase1["steering_band"][1])
     router_layer = int(phase1["router_layer"])
     hidden_dim = int(phase1["hidden_dim"])
     num_layers = int(phase0["spec"].get("num_layers", max(hi_l + 1, 36)))
     think_end_id = int(phase0["think_end_id"])
-    warm = phase0["warmstart"]
+    warm = phase1.get("warmstart") or phase0["warmstart"]
 
     bundles_dir = state.model_work_dir / "bundles"
     sweep_results: dict[str, Any] = {}
 
     for pname in profiles:
         pinfo = phase2["profiles"][pname]
+        r_npz = np.load(pinfo["router_npz"])
+        prof_router = LinearRouter(mu=r_npz["mu"], W=r_npz["W"], b=r_npz["b"])
+        ood_basis = r_npz["ood_basis"]
+
         v_npz = np.load(pinfo["vectors_npz"])
         band_layers = [int(x) for x in v_npz["band_layers"]]
         ed_stack = v_npz["expert_dirs"]
@@ -866,24 +1057,13 @@ def run_phase3_sweep_and_prune(
         loop_brake_dirs = {lid: lb_stack[i] for i, lid in enumerate(band_layers)}
         target_cos = v_npz["expert_target_cos"]
         route_map = pinfo["route_map"]
-        R = len(route_map)
 
-        if base_router.W.shape[0] != R:
-            W_adj = np.zeros((R, hidden_dim), dtype=np.float32)
-            b_adj = np.zeros((R,), dtype=np.float32)
-            m = min(R, base_router.W.shape[0])
-            W_adj[:m] = base_router.W[:m]
-            b_adj[:m] = base_router.b[:m]
-            prof_router = LinearRouter(mu=base_router.mu, W=W_adj, b=b_adj)
-        else:
-            prof_router = base_router
-
-        # Compact coordinate sweep around warmstart
+        # Compact coordinate sweep around warmstart (lean defaults: soft_top2_tau=0.0)
         a0 = float(warm["alpha_think"])
         candidates = [
-            {"alpha_think": round(max(0.02, a0 * 0.75), 4), "alpha_answer": float(warm["alpha_answer"]), "soft_top2_tau": 1.0},
-            {"alpha_think": round(a0, 4), "alpha_answer": float(warm["alpha_answer"]), "soft_top2_tau": 1.0},
-            {"alpha_think": round(min(0.09, a0 * 1.30), 4), "alpha_answer": float(warm["alpha_answer"]), "soft_top2_tau": 0.75},
+            {"alpha_think": round(max(0.02, a0 * 0.75), 4), "alpha_answer": float(warm["alpha_answer"]), "soft_top2_tau": 0.0},
+            {"alpha_think": round(a0, 4), "alpha_answer": float(warm["alpha_answer"]), "soft_top2_tau": 0.0},
+            {"alpha_think": round(min(0.09, a0 * 1.30), 4), "alpha_answer": float(warm["alpha_answer"]), "soft_top2_tau": 0.0},
         ]
 
         best_cand = candidates[1]
@@ -944,6 +1124,7 @@ def run_phase3_sweep_and_prune(
             best_metrics,
             route_map,
             exp_alphas,
+            profile_name=pname,
             tolerance=tolerance,
         )
 
@@ -1058,12 +1239,13 @@ def run_phase4_verify_and_feedback(
     a_t = float(bp["alpha_think"])
     a_a = float(bp["alpha_answer"])
     a_rel = round(0.5 * (a_t + a_a), 4)
+    warm_fb = phase1.get("warmstart") or phase0["warmstart"]
     new_trial = SweepTrialRecord(
         profile=prof_obj,
         alpha_rel=a_rel,
         window_frac=win_frac,
         weighting="snr2_norm",
-        prefill_kl=round(min(0.5, 110.0 * (a_rel ** 2)), 4),
+        prefill_kl=0.0,
         pareto_score=best_utility,
         passed_control_gate=not bool(final_evals[best_profile]["metrics"].get("degenerated", False)),
         method="shrinkage_lda",
@@ -1074,8 +1256,8 @@ def run_phase4_verify_and_feedback(
         router_layer_frac=round(int(phase1["router_layer"]) / float(max(1, num_layers)), 4),
         alpha_think=a_t,
         alpha_answer=a_a,
-        think_ramp_start=int(phase0["warmstart"]["think_ramp_start"]),
-        cnp_clamp=float(phase0["warmstart"]["cnp_clamp"]),
+        think_ramp_start=int(warm_fb["think_ramp_start"]),
+        cnp_clamp=float(warm_fb["cnp_clamp"]),
     )
 
     opt = LightGBMAutoOptimizer.load_db(meta_db_path) if meta_db_path.exists() else LightGBMAutoOptimizer(trials=[])
@@ -1130,6 +1312,33 @@ def run_phase4_verify_and_feedback(
 # Offline Dry-Run Helpers & Main CLI
 # ---------------------------------------------------------------------------
 
+def _extract_eval_summary_metrics(raw: dict[str, Any]) -> dict[str, Any]:
+    """Normalize `eval_multidomain_experts` summary dict using real `score` & `mean_total_tok` keys."""
+    doms = raw.get("domains") or {}
+    scores = [
+        float(v.get("score", v.get("primary_score", 0.0)))
+        for v in doms.values()
+        if isinstance(v, dict)
+    ]
+    toks = [
+        float(v.get("mean_total_tok", v.get("avg_tokens", v.get("mean_tokens", 0.0))))
+        for v in doms.values()
+        if isinstance(v, dict)
+    ]
+    return {
+        "macro_score": round(
+            float(raw.get("macro_score", np.mean(scores) if scores else 0.0)), 4
+        ),
+        "mean_tokens": round(float(np.mean(toks) if toks else 0.0), 2),
+        "degenerated": any(
+            float(v.get("degeneration_rate", 0.0)) > 0.05
+            for v in doms.values()
+            if isinstance(v, dict)
+        ),
+        "domains": doms,
+    }
+
+
 def _build_dry_run_inputs(
     profiles: list[str],
     *,
@@ -1150,10 +1359,16 @@ def _build_dry_run_inputs(
         taps_by_layer[lid] = X
 
     unique_specs: list[str] = []
+    neutral_banks: list[str] = []
     for pname in profiles:
-        for ename in get_profile(pname).expert_names:
+        prof = get_profile(pname)
+        for ename in prof.expert_names:
             if ename not in unique_specs:
                 unique_specs.append(ename)
+        for rname in prof.route_names:
+            bname = _route_to_specialist_bank(rname)
+            if bname and bname not in neutral_banks:
+                neutral_banks.append(bname)
 
     pos_taps: dict[str, dict[int, np.ndarray]] = {}
     neg_taps: dict[str, dict[int, np.ndarray]] = {}
@@ -1167,11 +1382,12 @@ def _build_dry_run_inputs(
             pos_taps[sname][lid] = base + shift
             neg_taps[sname][lid] = base - shift
 
-    router_X = np.vstack([taps_by_layer[7], taps_by_layer[8]])
-    R = 8
-    router_Y = np.zeros((router_X.shape[0], R), dtype=np.float32)
-    for i in range(router_X.shape[0]):
-        router_Y[i, i % R] = 1.0
+    # Neutral user-only taps per bank at router_layer (no sys_pos/sys_neg leak!)
+    neutral_taps_by_bank: dict[str, np.ndarray] = {}
+    for bi, bname in enumerate(neutral_banks):
+        X_n = rng.standard_normal((16, hidden_dim)).astype(np.float32)
+        X_n[:, (bi * 4) % hidden_dim] += 2.5
+        neutral_taps_by_bank[bname] = X_n
 
     rollout_records = [
         {"B": {"finish_reason": "length" if i < 10 else "tool_calls", "completion_tokens": 3072 if i < 10 else 650}}
@@ -1180,43 +1396,38 @@ def _build_dry_run_inputs(
 
     def mock_eval(arm_name: str, bundle_path: Path | None, params: dict[str, Any]) -> dict[str, Any]:
         if arm_name == "stock":
-            return {
+            return _extract_eval_summary_metrics({
                 "macro_score": 0.55,
-                "mean_tokens": 1200.0,
-                "degenerated": False,
                 "domains": {
-                    "ifeval": {"score": 0.70, "mean_tokens": 800.0},
-                    "wildbench": {"score": 0.50, "mean_tokens": 1100.0},
-                    "simpleqa": {"score": 0.15, "mean_tokens": 400.0},
-                    "gpqa": {"score": 0.30, "mean_tokens": 2200.0},
-                    "bfcl": {"score": 0.65, "mean_tokens": 1500.0},
-                    "short_qa_control": {"score": 1.00, "mean_tokens": 120.0},
+                    "ifeval": {"score": 0.70, "mean_total_tok": 800.0},
+                    "wildbench": {"score": 0.50, "mean_total_tok": 1100.0},
+                    "simpleqa": {"score": 0.15, "mean_total_tok": 400.0},
+                    "gpqa": {"score": 0.30, "mean_total_tok": 2200.0},
+                    "bfcl": {"score": 0.65, "mean_total_tok": 1500.0},
+                    "short_qa_control": {"score": 1.00, "mean_total_tok": 120.0},
                 },
-            }
+            })
         a_t = float(params.get("alpha_think", 0.05))
         gain = 0.04 if 0.03 <= a_t <= 0.075 else 0.01
-        tok = 860.0 if 0.03 <= a_t <= 0.075 else 1050.0
-        return {
+        tok_scale = 0.72 if 0.03 <= a_t <= 0.075 else 0.88
+        return _extract_eval_summary_metrics({
             "macro_score": round(0.55 + gain, 4),
-            "mean_tokens": tok,
-            "degenerated": False,
             "domains": {
-                "ifeval": {"score": 0.75, "mean_tokens": 680.0},
-                "wildbench": {"score": 0.56, "mean_tokens": 850.0},
-                "simpleqa": {"score": 0.12, "mean_tokens": 390.0},  # slight regression -> pruned!
-                "gpqa": {"score": 0.35, "mean_tokens": 1500.0},
-                "bfcl": {"score": 0.70, "mean_tokens": 1020.0},
-                "short_qa_control": {"score": 1.00, "mean_tokens": 110.0},
+                "ifeval": {"score": 0.75, "mean_total_tok": round(800.0 * tok_scale, 1)},
+                "wildbench": {"score": 0.56, "mean_total_tok": round(1100.0 * tok_scale, 1)},
+                "simpleqa": {"score": 0.12, "mean_total_tok": 390.0},  # slight regression -> pruned!
+                "gpqa": {"score": 0.35, "mean_total_tok": round(2200.0 * tok_scale, 1)},
+                "bfcl": {"score": 0.70, "mean_total_tok": round(1500.0 * tok_scale, 1)},
+                "short_qa_control": {"score": 1.00, "mean_total_tok": 110.0},
             },
-        }
+        })
 
     return {
         "taps_by_layer": taps_by_layer,
         "labels": labels,
         "pos_taps": pos_taps,
         "neg_taps": neg_taps,
-        "router_X": router_X,
-        "router_Y": router_Y,
+        "neutral_taps_by_bank": neutral_taps_by_bank,
         "rollout_records": rollout_records,
         "eval_fn": mock_eval,
     }
@@ -1241,7 +1452,10 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
             taps_by_layer=dry["taps_by_layer"],
             labels=dry["labels"],
             band_width=args.band_width,
+            meta_db_path=args.meta_db,
+            spec=p0["spec"],
         )
+        rl = int(p1["router_layer"])
         p2 = run_phase2_extract_and_bundle(
             model_id=args.model,
             profiles=args.profiles,
@@ -1250,8 +1464,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
             phase1=p1,
             pos_taps_by_specialist=dry["pos_taps"],
             neg_taps_by_specialist=dry["neg_taps"],
-            router_X=dry["router_X"],
-            router_Y=dry["router_Y"],
+            neutral_taps_by_bank=dry["neutral_taps_by_bank"],
+            long_gen_router_taps=dry["taps_by_layer"][rl],
             rollout_records=dry["rollout_records"],
             rollout_taps_by_layer=dry["taps_by_layer"],
             seed=args.seed,
@@ -1334,7 +1548,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                     if l.strip()
                 ]
 
-        # Phase 1: Fisher Layer-Band & Router-Layer selection
+        # Phase 1: Fisher Layer-Band & Router-Layer selection + measured LightGBM warmstart
         if not state.is_done("phase1_band"):
             if not lg_taps:
                 raise FileNotFoundError(
@@ -1356,6 +1570,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 taps_by_layer=lg_taps,
                 labels=labels,
                 band_width=args.band_width,
+                meta_db_path=args.meta_db,
+                spec=p0["spec"],
             )
         else:
             p1 = state.get_phase("phase1_band")
@@ -1366,7 +1582,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
             flush=True,
         )
 
-        # Phase 2: Deduplicated specialist tapping + decode-contrastive + LinearRouter + init v3 bundles
+        # Phase 2: Deduplicated specialist tapping (including exact router_layer!) +
+        # neutral user-only router taps + decode-contrastive + per-profile LinearRouter + init v3 bundles
         if not state.is_done("phase2_extract"):
             from scripts.extract_cast_v3_profiles import (  # noqa: E402
                 collect_unique_specialists,
@@ -1374,6 +1591,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
             )
 
             band_layers = [int(x) for x in p1["band_layers"]]
+            rl = int(p1["router_layer"])
+            tap_layers = sorted(set(band_layers) | {rl})
             hidden_dim = int(p1["hidden_dim"])
             unique_specs = collect_unique_specialists(args.profiles)
             taps_dir = model_work_dir / "taps"
@@ -1381,7 +1600,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
             taps_pairs, _ = tap_specialists_for_model(
                 args.model,
                 unique_specs,
-                band_layers=band_layers,
+                band_layers=tap_layers,
                 hidden_dim=hidden_dim,
                 tap_dir=taps_dir,
                 raw_tap_dir=raw_tap_dir,
@@ -1397,33 +1616,24 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 for s in unique_specs
             }
 
-            # Build Multi-Domain + Agentic router dataset at router_layer (or nearest band layer)
-            rl = int(p1["router_layer"])
-            rl_tap = rl if rl in band_layers else band_layers[len(band_layers) // 2]
-            rx_parts: list[np.ndarray] = []
-            ry_parts: list[np.ndarray] = []
-            primary_prof = get_profile(args.profiles[0])
-            R = len(primary_prof.expert_names)
-            for ri, ename in enumerate(primary_prof.expert_names):
-                X_pos = pos_taps[ename][rl_tap]
-                Y_pos = np.zeros((X_pos.shape[0], R), dtype=np.float32)
-                Y_pos[:, ri] = 1.0
-                rx_parts.append(X_pos)
-                ry_parts.append(Y_pos)
-                # Negative examples serve as bypass / neutral class
-                X_neg = neg_taps[ename][rl_tap][: max(2, X_pos.shape[0] // 4)]
-                Y_neg = np.zeros((X_neg.shape[0], R), dtype=np.float32)
-                rx_parts.append(X_neg)
-                ry_parts.append(Y_neg)
-            # Add long_gen agentic turns mapped to anti_overthink (route 0) so long turns never go OOD
-            if rl_tap in lg_taps:
-                X_ag = lg_taps[rl_tap][:120]
-                Y_ag = np.zeros((X_ag.shape[0], R), dtype=np.float32)
-                Y_ag[:, 0] = 1.0
-                rx_parts.append(X_ag)
-                ry_parts.append(Y_ag)
-            router_X = np.concatenate(rx_parts, axis=0)
-            router_Y = np.concatenate(ry_parts, axis=0)
+            # Tap neutral user-only prompts (empty system prompt) strictly at exact `router_layer`
+            neutral_banks: list[str] = []
+            for pname in args.profiles:
+                for rname in get_profile(pname).route_names:
+                    bname = _route_to_specialist_bank(rname)
+                    if bname and bname not in neutral_banks:
+                        neutral_banks.append(bname)
+            neutral_taps_by_bank = _tap_neutral_user_prompts(
+                args.model,
+                neutral_banks,
+                router_layer=rl,
+                hidden_dim=hidden_dim,
+                tap_dir=taps_dir,
+                raw_tap_dir=model_work_dir / "raw_neutral_taps",
+                port=args.port,
+                gpus=args.gpus,
+            )
+            lg_router_taps = lg_taps.get(rl)
 
             p2 = run_phase2_extract_and_bundle(
                 model_id=args.model,
@@ -1433,8 +1643,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 phase1=p1,
                 pos_taps_by_specialist=pos_taps,
                 neg_taps_by_specialist=neg_taps,
-                router_X=router_X,
-                router_Y=router_Y,
+                neutral_taps_by_bank=neutral_taps_by_bank,
+                long_gen_router_taps=lg_router_taps,
                 rollout_records=rollout_records,
                 rollout_taps_by_layer=lg_taps,
                 seed=args.seed,
@@ -1444,7 +1654,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
 
         print(
             f"[Phase 2] {args.model}: {p2['unique_specialists_count']} unique specialists, "
-            f"router_metrics={p2['router_metrics']}",
+            f"router_layer={p2['router_layer']}, router_metrics={p2['router_metrics']}",
             flush=True,
         )
 
@@ -1490,19 +1700,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
                 finally:
                     if server is not None:
                         server.stop()
-            doms = raw.get("domains") or {}
-            scores = [float(v.get("primary_score", 0.0)) for v in doms.values() if isinstance(v, dict)]
-            toks = [float(v.get("avg_tokens", 0.0)) for v in doms.values() if isinstance(v, dict)]
-            return {
-                "macro_score": round(float(raw.get("macro_score", np.mean(scores) if scores else 0.0)), 4),
-                "mean_tokens": round(float(np.mean(toks) if toks else 0.0), 2),
-                "degenerated": any(
-                    float(v.get("degeneration_rate", 0.0)) > 0.05
-                    for v in doms.values()
-                    if isinstance(v, dict)
-                ),
-                "domains": doms,
-            }
+            return _extract_eval_summary_metrics(raw)
 
         p3 = run_phase3_sweep_and_prune(
             model_id=args.model,

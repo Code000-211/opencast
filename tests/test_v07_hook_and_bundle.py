@@ -374,6 +374,74 @@ class TestV07HookAndBundle(unittest.TestCase):
         self.assertAlmostEqual(float(lines["ANS"]["te"]), 0.0, places=4)
         self.assertAlmostEqual(float(lines["ANS"]["lb"]), 0.0, places=4)
 
+    def test_cpp17_deep_reasoning_protects_think_exit_keeps_loop_brake(self) -> None:
+        E, R, X = 64, 2, 4
+        lo, hi = 6, 8
+        expert_dirs, te_dir, lb_dir = self._make_orth_experts(E, X, lo, hi)
+        W = np.eye(R, E, dtype=np.float32)
+        mu = np.zeros(E, dtype=np.float32)
+        b = np.zeros(R, dtype=np.float32)
+        # route 0: anti_overthink (expert 0), route 1: deep_reasoning TTC (expert 3)
+        rmap = [[-1, 0, 1], [-1, 3, -1]]
+
+        cfg = Ocv6ExportConfig(
+            n_layers=16, hidden_dim=E, router_layer=5, lo_layer=lo, hi_layer=hi,
+            think_ramp_start=2, think_ramp_end=10, alpha_think=0.04, alpha_answer=0.02,
+            pid_gain=1.0, pid_decay=0.90, ood_max_orth_res=0.0, think_end_id=777,
+        )
+        v3 = Ocv6V3Config(
+            drift_window=4,
+            drift_cos_thresh=0.80,
+            think_exit_start=3,
+            think_exit_scale=0.04,
+            loop_brake_thresh=0.95,
+            loop_brake_scale=0.06,
+            expert_alpha_answer=[0.0, 0.02, 0.0, 0.0],
+            think_exit_dirs=te_dir,
+            loop_brake_dirs=lb_dir,
+        )
+        p = export_ocv6_v3_bundle(
+            self.work_dir / "ttc_protect.ocv6",
+            cfg=cfg, v3=v3, router_mu=mu, router_W=W, router_b=b, route_map=rmap,
+            ood_basis=np.zeros((0, E), dtype=np.float32), expert_dirs=expert_dirs,
+        )
+        out = self._compile_and_run(
+            f'#include <cstdio>\n#include <vector>\n#include "{HOOK_HEADER}"\n'
+            "int main(int argc, char** argv) {\n"
+            "  opencast_v06::Ocv6Bundle b;\n"
+            "  if (!b.load_file(argv[1])) return 2;\n"
+            "  const size_t E = b.hdr.hidden_dim;\n"
+            "  opencast_v06::SeqTable tab;\n"
+            "  std::vector<float> hloop(E, 0.0f); hloop[2] = 1.0f;\n"
+            "  // Seq 1: deep_reasoning route 1 ([-1, 3, -1]) looping past think_exit_start=3\n"
+            "  auto& st_dr = tab.reset(1, 1);\n"
+            "  opencast_v06::RowPlan rp_dr;\n"
+            "  for (int i = 0; i < 5; ++i) rp_dr = opencast_v06::plan_row(b, st_dr, false, hloop.data());\n"
+            "  std::printf(\"DR exp=%d norm=%d te=%.5f lb=%.5f consec=%d\\n\",\n"
+            "    rp_dr.expert, rp_dr.norm_preserve?1:0, rp_dr.think_exit_alpha, rp_dr.loop_brake_alpha, st_dr.consec_loop);\n"
+            "  // Seq 2: anti_overthink route 0 ([-1, 0, 1]) looping past think_exit_start=3\n"
+            "  auto& st_ao = tab.reset(2, 0);\n"
+            "  opencast_v06::RowPlan rp_ao;\n"
+            "  for (int i = 0; i < 5; ++i) rp_ao = opencast_v06::plan_row(b, st_ao, false, hloop.data());\n"
+            "  std::printf(\"AO exp=%d norm=%d te=%.5f lb=%.5f consec=%d\\n\",\n"
+            "    rp_ao.expert, rp_ao.norm_preserve?1:0, rp_ao.think_exit_alpha, rp_ao.loop_brake_alpha, st_ao.consec_loop);\n"
+            "  return 0;\n"
+            "}\n",
+            [str(p)],
+        )
+        lines = {line.split()[0]: dict(tok.split("=") for tok in line.split()[1:]) for line in out.strip().splitlines()}
+        # deep_reasoning (expert 3): think_exit MUST stay 0.0, loop_brake MUST still fire
+        self.assertEqual(int(lines["DR"]["exp"]), 3)
+        self.assertEqual(int(lines["DR"]["norm"]), 1)
+        self.assertAlmostEqual(float(lines["DR"]["te"]), 0.0, places=5)
+        self.assertAlmostEqual(float(lines["DR"]["lb"]), 0.06, places=4)
+        self.assertGreaterEqual(int(lines["DR"]["consec"]), 2)
+        # anti_overthink (expert 0): both think_exit and loop_brake fire as before
+        self.assertEqual(int(lines["AO"]["exp"]), 0)
+        self.assertEqual(int(lines["AO"]["norm"]), 0)
+        self.assertGreater(float(lines["AO"]["te"]), 0.0)
+        self.assertAlmostEqual(float(lines["AO"]["lb"]), 0.06, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

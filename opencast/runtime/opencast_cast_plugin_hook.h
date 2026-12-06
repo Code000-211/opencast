@@ -521,9 +521,10 @@ static inline RowPlan plan_row(
         out.alpha = b.hdr.alpha_think * (ramp + b.hdr.pid_gain * st.pid);
         out.norm_preserve = (out.expert != 0);  // expert 0 (anti_overthink) additive, specialists geodesic
 
-        // Smooth think_exit injection after think_exit_start
-        if (b.hdr.version >= 3 && b.has_think_exit() && b.v3_hdr.think_exit_scale > 0.0f &&
-            st.step >= b.v3_hdr.think_exit_start) {
+        // Smooth think_exit injection after think_exit_start (anti_overthink expert 0 only;
+        // protects TTC specialists like deep_reasoning while loop_brake still guards all routes)
+        if (b.hdr.version >= 3 && out.expert == 0 && b.has_think_exit() &&
+            b.v3_hdr.think_exit_scale > 0.0f && st.step >= b.v3_hdr.think_exit_start) {
             const float exit_ramp = std::min(1.0f, (float)(st.step - b.v3_hdr.think_exit_start + 1) / 64.0f);
             const float pid_boost = std::min(1.0f, 0.35f + st.pid);
             out.think_exit_alpha = b.v3_hdr.think_exit_scale * exit_ramp * pid_boost;

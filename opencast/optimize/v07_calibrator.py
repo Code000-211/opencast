@@ -628,7 +628,7 @@ def _safe_extract_unit_dir(
 def extract_decode_contrastive_vectors(
     rollout_records: Sequence[dict[str, Any]],
     prefill_or_decode_taps: dict[int, np.ndarray],
-    fallback_prompt_vecs: dict[str, dict[int, np.ndarray]] | None = None,
+    fallback_prompt_vecs: dict[str, dict[int, np.ndarray]] | dict[int, np.ndarray] | None = None,
     *,
     lda_shrinkage: float = 0.20,
     blend_with_fallback: float = 0.35,
@@ -654,16 +654,17 @@ def extract_decode_contrastive_vectors(
     phases: list[str] = []
 
     for i, rec in enumerate(rollout_records):
-        idx = int(rec.get("row_idx", i))
+        b = rec.get("B") if isinstance(rec.get("B"), dict) else rec
+        idx = int(rec.get("row_idx", b.get("row_idx", i)))
         if idx < 0 or idx >= n_rows:
             continue
         indices.append(idx)
-        toks = int(rec.get("completion_tokens", rec.get("tokens", 0)))
+        toks = int(b.get("completion_tokens", b.get("tokens", 0)))
         tokens_list.append(toks)
-        fr = str(rec.get("finish_reason", "")).lower()
-        censored.append(fr == "length" or bool(rec.get("censored", False)))
-        entropies.append(_record_loop_entropy(rec))
-        phases.append(str(rec.get("phase", "")).lower())
+        fr = str(b.get("finish_reason", "")).lower()
+        censored.append(fr == "length" or bool(b.get("censored", False)))
+        entropies.append(_record_loop_entropy(b))
+        phases.append(str(b.get("phase", rec.get("phase", ""))).lower())
 
     idx_arr = np.asarray(indices, dtype=np.int64)
     tok_arr = np.asarray(tokens_list, dtype=np.float64)
@@ -725,7 +726,13 @@ def extract_decode_contrastive_vectors(
         lb_pos_idx = np.zeros(0, dtype=np.int64)
         lb_neg_idx = np.zeros(0, dtype=np.int64)
 
-    fb = fallback_prompt_vecs or {}
+    fb_raw = fallback_prompt_vecs or {}
+    if fb_raw and all(isinstance(k, (int, np.integer)) for k in fb_raw.keys()):
+        fb: dict[str, dict[int, np.ndarray]] = {
+            "anti_overthink": {int(k): v for k, v in fb_raw.items()}
+        }
+    else:
+        fb = fb_raw  # type: ignore[assignment]
     ao_out: dict[int, np.ndarray] = {}
     te_out: dict[int, np.ndarray] = {}
     lb_out: dict[int, np.ndarray] = {}

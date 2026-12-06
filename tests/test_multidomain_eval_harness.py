@@ -26,7 +26,13 @@ for p in (str(REPO_ROOT), str(SCRIPTS_DIR)):
         sys.path.insert(0, p)
 
 import eval_multidomain_experts as eme  # noqa: E402
-from opencast.export.ocv6_bundle import Ocv6ExportConfig, export_ocv6_bundle  # noqa: E402
+from opencast.export.ocv6_bundle import (  # noqa: E402
+    Ocv6ExportConfig,
+    Ocv6V3Config,
+    export_ocv6_bundle,
+    export_ocv6_v3_bundle,
+)
+from opencast.extract.cast_v3_profiles import CAST_V3_PROFILES  # noqa: E402
 
 
 DATA_DIR = Path("/root/.gemini/antigravity-cli/scratch/hy4-full-eval/data")
@@ -418,13 +424,117 @@ class TestPruningGateAndOcv6RoundTrip(unittest.TestCase):
         self.assertEqual(report["pruned_routes"], [6])
 
         reloaded = eme.read_ocv6_bundle(out_p)
-        self.assertEqual(reloaded["cfg"].think_end_id, 151668)
-        self.assertAlmostEqual(reloaded["cfg"].alpha_think, 0.06, places=5)
-        self.assertAlmostEqual(reloaded["cfg"].alpha_answer, 0.018, places=5)
-        self.assertEqual(reloaded["route_map"][6], [-1, 0, -1])
-        self.assertEqual(reloaded["route_map"][1], [-1, 0, 1])
-        self.assertEqual(reloaded["route_map"][5], [-1, 0, 5])
-        np.testing.assert_allclose(reloaded["router_W"], W, atol=1e-6)
+        self.assertEqual(reloaded.version, 2)
+        self.assertEqual(reloaded.think_end_id, 151668)
+        self.assertAlmostEqual(reloaded.alpha_think, 0.06, places=5)
+        self.assertAlmostEqual(reloaded.alpha_answer, 0.018, places=5)
+        rmap_out = reloaded.route_map.tolist()
+        self.assertEqual(rmap_out[6], [-1, 0, -1])
+        self.assertEqual(rmap_out[1], [-1, 0, 1])
+        self.assertEqual(rmap_out[5], [-1, 0, 5])
+        np.testing.assert_allclose(reloaded.router_W, W, atol=1e-6)
+
+    def test_ocv6_v3_bundle_prune_and_reexport_roundtrip(self) -> None:
+        rng = np.random.default_rng(19)
+        E, R, X, K = 16, 8, 8, 2
+        band = [5, 6, 7]
+        cfg = Ocv6ExportConfig(
+            n_layers=12,
+            hidden_dim=E,
+            router_layer=4,
+            lo_layer=5,
+            hi_layer=7,
+            alpha_think=0.06,
+            alpha_answer=0.02,
+            cnp_clamp=0.16,
+            think_end_id=151668,
+        )
+        exp_alpha = np.array([0.0, 0.02, 0.025, 0.015, 0.02, 0.02, 0.02, 0.03], dtype=np.float32)
+        exp_tcos = np.full((X, len(band)), 0.14, dtype=np.float32)
+        te_dirs = {lid: rng.normal(size=E).astype(np.float32) for lid in band}
+        lb_dirs = {lid: rng.normal(size=E).astype(np.float32) for lid in band}
+        v3 = Ocv6V3Config(
+            soft_top2_tau=0.0,
+            soft_top2_min_ratio=0.35,
+            drift_window=0,
+            drift_cos_thresh=0.85,
+            think_exit_start=256,
+            think_exit_scale=0.0,
+            loop_brake_thresh=0.94,
+            loop_brake_scale=0.0,
+            expert_alpha_answer=exp_alpha,
+            expert_target_cos=exp_tcos,
+            think_exit_dirs=te_dirs,
+            loop_brake_dirs=lb_dirs,
+        )
+        mu = rng.normal(size=E).astype(np.float32)
+        W = rng.normal(size=(R, E)).astype(np.float32)
+        b = rng.normal(size=R).astype(np.float32)
+        # Universal profile route_map: route 7 = structured_extraction (ifeval), route 2 = source_grounded (simpleqa)
+        rmap = [list(r) for r in CAST_V3_PROFILES["universal"].route_map]
+        Q, _ = np.linalg.qr(rng.normal(size=(E, K)))
+        ood = Q.T.astype(np.float32)
+        dirs = {lid: rng.normal(size=(X, E)).astype(np.float32) for lid in band}
+
+        in_p = export_ocv6_v3_bundle(
+            TEST_WORK_DIR / "in_v3.ocv6",
+            cfg=cfg,
+            v3=v3,
+            router_mu=mu,
+            router_W=W,
+            router_b=b,
+            route_map=rmap,
+            ood_basis=ood,
+            expert_dirs=dirs,
+        )
+
+        stock = self._base_metrics()
+        steered = json.loads(json.dumps(stock))
+        steered["domains"]["ifeval"]["score"] = 0.70  # regresses universal route 7 (structured_extraction)
+
+        out_p, report = eme.export_pruned_ocv6_bundle(
+            in_p,
+            TEST_WORK_DIR / "pruned_v3.ocv6",
+            stock,
+            steered,
+            tolerance=0.015,
+            profile_name="universal",
+        )
+        self.assertTrue(out_p.exists())
+        self.assertEqual(report["bundle_version"], 3)
+        self.assertEqual(report["pruned_routes"], [7])
+
+        reloaded = eme.read_ocv6_bundle(out_p)
+        self.assertEqual(reloaded.version, 3)
+        self.assertEqual(reloaded.route_map.tolist()[7], [-1, 0, -1])
+        self.assertEqual(reloaded.route_map.tolist()[2], [-1, 0, 2])
+        self.assertIsNotNone(reloaded.expert_alpha_answer)
+        self.assertAlmostEqual(float(reloaded.expert_alpha_answer[7]), 0.0, places=6)
+        self.assertAlmostEqual(float(reloaded.expert_alpha_answer[2]), 0.025, places=5)
+        self.assertIsNotNone(reloaded.expert_target_cos)
+        np.testing.assert_allclose(reloaded.expert_target_cos, exp_tcos, atol=1e-5)
+        self.assertIsNotNone(reloaded.think_exit_dirs)
+        self.assertIsNotNone(reloaded.loop_brake_dirs)
+
+    def test_profile_route_domain_maps(self) -> None:
+        valid_domains = set(eme.DOMAIN_TO_EXPERTS.keys())
+        for pname in ("universal", "dev", "legal", "opencast_default"):
+            prof = CAST_V3_PROFILES[pname]
+            rd = eme.get_route_domain_map(pname)
+            self.assertEqual(len(rd), len(prof.route_names))
+            for idx, doms in rd.items():
+                self.assertTrue(doms)
+                for d in doms:
+                    self.assertIn(d, valid_domains)
+
+        self.assertEqual(eme.get_route_domain_map("universal")[7], ["ifeval"])
+        self.assertEqual(eme.get_route_domain_map("universal")[2], ["simpleqa"])
+        self.assertEqual(eme.get_route_domain_map("dev")[3], ["gpqa"])
+        self.assertEqual(eme.get_route_domain_map("dev")[1], ["bfcl", "agentic_long"])
+        self.assertEqual(eme.get_route_domain_map("legal")[0], ["simpleqa"])
+        self.assertEqual(eme.get_route_domain_map("legal")[3], ["ifeval"])
+        with self.assertRaises(ValueError):
+            eme.get_route_domain_map("nonexistent_profile")
 
     def test_async_client_end_to_end_with_mock_server(self) -> None:
         server = ThreadingHTTPServer(("127.0.0.1", 0), _MockRadianceHandler)

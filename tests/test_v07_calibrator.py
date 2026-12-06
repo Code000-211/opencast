@@ -268,6 +268,47 @@ class TestV07Calibrator(unittest.TestCase):
         self.assertGreater(float(np.dot(res_fb.think_exit[22], u_te)), 0.999)
         self.assertGreater(float(np.dot(res_fb.loop_brake[22], u_lb)), 0.999)
 
+    def test_extract_decode_contrastive_nested_stageb_and_plain_dict_fallback(self):
+        rng = np.random.default_rng(77)
+        D = 64
+        layers = [22, 23]
+        u_true = rng.normal(size=D).astype(np.float32)
+        u_true /= np.linalg.norm(u_true)
+
+        # Nested stageB_ckpt.jsonl format: {"id": ..., "B": {"completion_tokens": ..., "finish_reason": ...}}
+        nested_records: list[dict] = []
+        taps: dict[int, np.ndarray] = {l: np.zeros((60, D), dtype=np.float32) for l in layers}
+        for i in range(60):
+            is_short = i < 30
+            nested_records.append({
+                "id": f"ex_{i:03d}",
+                "B": {
+                    "completion_tokens": 150 + i if is_short else 3072,
+                    "finish_reason": "stop" if is_short else "length",
+                    "reasoning_chars": 300 if is_short else 12000,
+                },
+            })
+            for l in layers:
+                noise = rng.normal(scale=0.35, size=D).astype(np.float32)
+                taps[l][i] = noise + (1.8 * u_true if is_short else -1.8 * u_true)
+
+        res = extract_decode_contrastive_vectors(nested_records, taps)
+        self.assertEqual(res.diagnostics["think_exit_split"], (30, 30))
+        self.assertEqual(res.diagnostics["loop_brake_split"], (30, 30))
+        for l in layers:
+            self.assertGreater(float(np.dot(res.anti_overthink[l], u_true)), 0.85)
+            self.assertGreater(float(np.dot(res.think_exit[l], u_true)), 0.85)
+            self.assertGreater(float(np.dot(res.loop_brake[l], u_true)), 0.85)
+
+        # Plain dict[int, np.ndarray] fallback must be auto-wrapped as {"anti_overthink": ...}
+        plain_fb = {l: u_true.copy() for l in layers}
+        res_fb = extract_decode_contrastive_vectors([], taps, fallback_prompt_vecs=plain_fb)
+        self.assertTrue(res_fb.diagnostics["used_fallback"]["anti_overthink"])
+        for l in layers:
+            self.assertGreater(float(np.dot(res_fb.anti_overthink[l], u_true)), 0.999)
+            self.assertGreater(float(np.dot(res_fb.think_exit[l], u_true)), 0.999)
+            self.assertGreater(float(np.dot(res_fb.loop_brake[l], u_true)), 0.999)
+
 
 if __name__ == "__main__":
     unittest.main()

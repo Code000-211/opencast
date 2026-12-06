@@ -36,9 +36,12 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from opencast.export.ocv6_bundle import (  # noqa: E402
-    OCV6_HEADER_FMT,
+    Ocv6BundleData,
     Ocv6ExportConfig,
+    Ocv6V3Config,
     export_ocv6_bundle,
+    export_ocv6_v3_bundle,
+    read_ocv6_bundle,
 )
 from opencast.optimize.scorers import (  # noqa: E402
     SLOP_REGEXES,
@@ -85,6 +88,49 @@ ROUTE_IDX_TO_DOMAINS: dict[int, list[str]] = {
     6: ["ifeval"],                        # structured_format
     7: ["wildbench"],                     # creative_voice
 }
+
+PROFILE_ROUTE_TO_DOMAINS: dict[str, dict[int, list[str]]] = {
+    "universal": {
+        0: ["bfcl", "agentic_long"],  # code_tech
+        1: ["wildbench"],             # prose_creative
+        2: ["simpleqa"],              # source_grounded
+        3: ["short_qa_control"],      # general_qa
+        4: ["wildbench"],             # professional_writing
+        5: ["wildbench"],             # translation_editing
+        6: ["gpqa"],                  # critical_review
+        7: ["ifeval"],                # structured_extraction
+    },
+    "dev": {
+        0: ["bfcl", "agentic_long"],  # code_tech
+        1: ["bfcl", "agentic_long"],  # kernel_llm_dev
+        2: ["gpqa"],                  # ml_research_ideation
+        3: ["gpqa"],                  # deep_reasoning
+        4: ["ifeval"],                # structured_extraction
+        5: ["gpqa"],                  # critical_review
+        6: ["simpleqa"],              # source_grounded
+        7: ["short_qa_control"],      # general_qa
+    },
+    "legal": {
+        0: ["simpleqa"],              # source_grounded
+        1: ["wildbench"],             # legal_drafting
+        2: ["gpqa"],                  # critical_review
+        3: ["ifeval"],                # structured_extraction
+        4: ["wildbench"],             # professional_writing
+        5: ["wildbench"],             # translation_editing
+        6: ["short_qa_control"],      # general_qa
+        7: ["bfcl", "agentic_long"],  # code_tech
+    },
+    "opencast_default": dict(ROUTE_IDX_TO_DOMAINS),
+}
+
+
+def get_route_domain_map(profile_name: str = "opencast_default") -> dict[int, list[str]]:
+    """Return a copy of the `{route_idx: [domain, ...]}` map for a CAST v3 profile."""
+    if profile_name not in PROFILE_ROUTE_TO_DOMAINS:
+        raise ValueError(
+            f"Unknown profile_name {profile_name!r}; expected one of {sorted(PROFILE_ROUTE_TO_DOMAINS)}"
+        )
+    return {k: list(v) for k, v in PROFILE_ROUTE_TO_DOMAINS[profile_name].items()}
 
 WILDBENCH_NON_CODING_TAGS: list[str] = [
     "Creative Writing",
@@ -1669,87 +1715,25 @@ def sweep_expert_scales(
     }
 
 
-def read_ocv6_bundle(path: str | Path) -> dict[str, Any]:
-    """Read a binary `.ocv6` (v1 or v2) bundle into an `Ocv6ExportConfig` + arrays."""
-    raw = Path(path).read_bytes()
-    if len(raw) < 8 or raw[:4] != b"OCV6":
-        raise ValueError(f"Not a valid OCV6 bundle: {path}")
-    version = struct.unpack_from("<I", raw, 4)[0]
-    if version == 1:
-        fmt = "<4sIiiiiiiiiiiifffffff"
-    elif version == 2:
-        fmt = OCV6_HEADER_FMT
-    else:
-        raise ValueError(f"Unsupported OCV6 version: {version}")
-    hdr = struct.unpack_from(fmt, raw, 0)
-    off = struct.calcsize(fmt)
-    (
-        _,
-        _,
-        n_layers,
-        E,
-        R,
-        X,
-        router_layer,
-        lo_layer,
-        hi_layer,
-        K,
-        think_ramp_start,
-        think_ramp_end,
-        think_phase_cap,
-        alpha_think,
-        alpha_answer,
-        cnp_clamp,
-        pid_gain,
-        pid_decay,
-        ood_max_orth_res,
-        min_route_margin,
-    ) = hdr[:20]
-    think_end_id = int(hdr[20]) if version >= 2 else -1
-
-    def _take(dtype: Any, count: int) -> np.ndarray:
-        nonlocal off
-        arr = np.frombuffer(raw, dtype=dtype, count=count, offset=off).copy()
-        off += arr.nbytes
-        return arr
-
-    router_mu = _take(np.float32, E)
-    router_W = _take(np.float32, R * E).reshape(R, E)
-    router_b = _take(np.float32, R)
-    route_map = _take(np.int32, R * 3).reshape(R, 3).tolist()
-    ood_basis = _take(np.float32, K * E).reshape(K, E) if K > 0 else np.zeros((0, E), dtype=np.float32)
-    band_len = hi_layer - lo_layer + 1
-    dir_stack = _take(np.float32, band_len * X * E).reshape(band_len, X, E)
-    expert_dirs = {lo_layer + i: dir_stack[i] for i in range(band_len)}
-
-    cfg = Ocv6ExportConfig(
-        n_layers=int(n_layers),
-        hidden_dim=int(E),
-        router_layer=int(router_layer),
-        lo_layer=int(lo_layer),
-        hi_layer=int(hi_layer),
-        think_ramp_start=int(think_ramp_start),
-        think_ramp_end=int(think_ramp_end),
-        think_phase_cap=int(think_phase_cap),
-        alpha_think=float(alpha_think),
-        alpha_answer=float(alpha_answer),
-        cnp_clamp=float(cnp_clamp),
-        pid_gain=float(pid_gain),
-        pid_decay=float(pid_decay),
-        ood_max_orth_res=float(ood_max_orth_res),
-        min_route_margin=float(min_route_margin),
-        think_end_id=int(think_end_id),
+def _bundle_to_export_config(loaded: Ocv6BundleData) -> Ocv6ExportConfig:
+    return Ocv6ExportConfig(
+        n_layers=int(loaded.n_layers),
+        hidden_dim=int(loaded.hidden_dim),
+        router_layer=int(loaded.router_layer),
+        lo_layer=int(loaded.lo_layer),
+        hi_layer=int(loaded.hi_layer),
+        think_ramp_start=int(loaded.think_ramp_start),
+        think_ramp_end=int(loaded.think_ramp_end),
+        think_phase_cap=int(loaded.think_phase_cap),
+        alpha_think=float(loaded.alpha_think),
+        alpha_answer=float(loaded.alpha_answer),
+        cnp_clamp=float(loaded.cnp_clamp),
+        pid_gain=float(loaded.pid_gain),
+        pid_decay=float(loaded.pid_decay),
+        ood_max_orth_res=float(loaded.ood_max_orth_res),
+        min_route_margin=float(loaded.min_route_margin),
+        think_end_id=int(loaded.think_end_id),
     )
-    return {
-        "version": int(version),
-        "cfg": cfg,
-        "router_mu": router_mu,
-        "router_W": router_W,
-        "router_b": router_b,
-        "route_map": route_map,
-        "ood_basis": ood_basis,
-        "expert_dirs": expert_dirs,
-    }
 
 
 def export_pruned_ocv6_bundle(
@@ -1760,34 +1744,80 @@ def export_pruned_ocv6_bundle(
     *,
     tolerance: float = 0.015,
     strict_v07: bool = False,
+    profile_name: str | None = None,
+    route_domain_map: dict[int, list[str]] | None = None,
     control_verbosity_ratio_max: float = 1.35,
     max_degeneration_delta: float = 0.015,
 ) -> tuple[Path, dict[str, Any]]:
-    """Read an `.ocv6` bundle, prune regressing answer-phase specialists, and re-export."""
+    """Read an `.ocv6` (v1/v2/v3) bundle, prune regressing answer-phase specialists, and re-export."""
     loaded = read_ocv6_bundle(in_bundle)
+    rd_map = route_domain_map if route_domain_map is not None else (
+        get_route_domain_map(profile_name) if profile_name is not None else None
+    )
+    orig_rmap = loaded.route_map.tolist()
     pruned_rmap, report = compute_pruned_route_map(
         stock_metrics,
         steered_metrics,
-        loaded["route_map"],
+        orig_rmap,
         tolerance=tolerance,
         strict_v07=strict_v07,
         control_verbosity_ratio_max=control_verbosity_ratio_max,
         max_degeneration_delta=max_degeneration_delta,
+        route_domain_map=rd_map,
     )
-    cfg: Ocv6ExportConfig = copy.deepcopy(loaded["cfg"])
+    cfg = _bundle_to_export_config(loaded)
     if report["all_answer_experts_off"]:
         cfg.alpha_answer = 0.0
 
-    out_path = export_ocv6_bundle(
-        out_bundle,
-        cfg=cfg,
-        router_mu=loaded["router_mu"],
-        router_W=loaded["router_W"],
-        router_b=loaded["router_b"],
-        route_map=pruned_rmap,
-        ood_basis=loaded["ood_basis"],
-        expert_dirs=loaded["expert_dirs"],
-    )
+    if int(loaded.version) >= 3:
+        exp_alpha = (
+            loaded.expert_alpha_answer.copy()
+            if loaded.expert_alpha_answer is not None
+            else np.full(int(loaded.n_experts), float(cfg.alpha_answer), dtype=np.float32)
+        )
+        # Zero per-expert answer scale for any expert whose route was pruned and is no longer referenced
+        active_ans_experts = {int(r[2]) for r in pruned_rmap if int(r[2]) >= 0}
+        for r_idx in report["pruned_routes"]:
+            orig_e = int(orig_rmap[r_idx][2])
+            if 0 <= orig_e < exp_alpha.shape[0] and orig_e not in active_ans_experts:
+                exp_alpha[orig_e] = 0.0
+        v3_cfg = Ocv6V3Config(
+            soft_top2_tau=float(loaded.soft_top2_tau),
+            soft_top2_min_ratio=float(loaded.soft_top2_min_ratio),
+            drift_window=int(loaded.drift_window),
+            drift_cos_thresh=float(loaded.drift_cos_thresh),
+            think_exit_start=int(loaded.think_exit_start),
+            think_exit_scale=float(loaded.think_exit_scale),
+            loop_brake_thresh=float(loaded.loop_brake_thresh),
+            loop_brake_scale=float(loaded.loop_brake_scale),
+            expert_alpha_answer=exp_alpha,
+            expert_target_cos=loaded.expert_target_cos.copy() if loaded.expert_target_cos is not None else None,
+            think_exit_dirs=loaded.think_exit_dirs,
+            loop_brake_dirs=loaded.loop_brake_dirs,
+        )
+        out_path = export_ocv6_v3_bundle(
+            out_bundle,
+            cfg=cfg,
+            v3=v3_cfg,
+            router_mu=loaded.router_mu,
+            router_W=loaded.router_W,
+            router_b=loaded.router_b,
+            route_map=pruned_rmap,
+            ood_basis=loaded.ood_basis,
+            expert_dirs=loaded.expert_dirs,
+        )
+    else:
+        out_path = export_ocv6_bundle(
+            out_bundle,
+            cfg=cfg,
+            router_mu=loaded.router_mu,
+            router_W=loaded.router_W,
+            router_b=loaded.router_b,
+            route_map=pruned_rmap,
+            ood_basis=loaded.ood_basis,
+            expert_dirs=loaded.expert_dirs,
+        )
+    report["bundle_version"] = int(loaded.version)
     report["in_bundle"] = str(in_bundle)
     report["out_bundle"] = str(out_path)
     report["pruned_route_map"] = pruned_rmap
@@ -1827,6 +1857,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--steered-summary", type=Path, default=None)
     ap.add_argument("--in-bundle", type=Path, default=None)
     ap.add_argument("--out-bundle", type=Path, default=None)
+    ap.add_argument("--profile", default=None, help="Optional CAST v3 profile name for route->domain mapping (universal, dev, legal, opencast_default)")
     ap.add_argument("--tolerance", type=float, default=0.015)
     return ap
 
@@ -1847,6 +1878,7 @@ def main(argv: list[str] | None = None) -> int:
             steered_m,
             tolerance=args.tolerance,
             strict_v07=args.strict_v07,
+            profile_name=args.profile,
         )
         if args.out_dir is not None:
             args.out_dir.mkdir(parents=True, exist_ok=True)
