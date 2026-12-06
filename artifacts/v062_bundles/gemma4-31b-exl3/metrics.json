@@ -1,0 +1,199 @@
+{
+  "model": "gemma4-31b-exl3",
+  "hidden_dim": 5376,
+  "n_layers": 60,
+  "band": [
+    26,
+    30
+  ],
+  "base_bundle": "/root/.gemini/antigravity-cli/scratch/opencast_backup_iks/opencast_work_20261206/opencast_v06_10arch/gemma4-31b-exl3/gemma4-cast-v3plus.ocv6",
+  "candidate_layers": [
+    15,
+    24,
+    32
+  ],
+  "selected_router_layer": 15,
+  "steering_params": {
+    "think_end_id": 101,
+    "alpha_think": 0.08,
+    "think_ramp_start": 128,
+    "think_ramp_end": 1024,
+    "think_phase_cap": 1600,
+    "cnp_clamp": 0.2199999988079071,
+    "pid_gain": 0.4,
+    "pid_decay": 0.92,
+    "params_source": "stageC_strong"
+  },
+  "router_weight_l2": 7.2334,
+  "router_bias_range": [
+    -0.4383,
+    -0.0802
+  ],
+  "metrics": {
+    "multi_macro_f1": 0.7009,
+    "multi_exact_match": 0.44,
+    "multi_bypass_specificity": 1.0,
+    "multi_route_hit": 0.8,
+    "per_route_recall": {
+      "anti_overthink": 1.0,
+      "code_rigor": 1.0,
+      "anti_slop": 0.25,
+      "concise_direct": 0.2,
+      "step_by_step": 0.75,
+      "factual_grounded": 0.6,
+      "structured_format": 0.5,
+      "creative_voice": 0.5
+    },
+    "per_route_f1": {
+      "anti_overthink": 1.0,
+      "code_rigor": 1.0,
+      "anti_slop": 0.4,
+      "concise_direct": 0.3333,
+      "step_by_step": 0.8571,
+      "factual_grounded": 0.75,
+      "structured_format": 0.6,
+      "creative_voice": 0.6667
+    },
+    "long_agentic_routing_acc": 0.9856,
+    "long_agentic_non_bypass_rate": 0.9856,
+    "long_agentic_route_dist": {
+      "bypass": 3,
+      "anti_overthink": 113,
+      "code_rigor": 92
+    },
+    "n_multi_val": 25,
+    "n_long_val": 208,
+    "n_active_multi_routes": 8,
+    "lambda": 1000.0,
+    "n_multi_train": 95,
+    "n_long_train_sampled": 33,
+    "n_long_train_pool": 789
+  },
+  "per_layer_metrics": {
+    "15": {
+      "multi_macro_f1": 0.7009,
+      "multi_exact_match": 0.44,
+      "multi_bypass_specificity": 1.0,
+      "multi_route_hit": 0.8,
+      "per_route_recall": {
+        "anti_overthink": 1.0,
+        "code_rigor": 1.0,
+        "anti_slop": 0.25,
+        "concise_direct": 0.2,
+        "step_by_step": 0.75,
+        "factual_grounded": 0.6,
+        "structured_format": 0.5,
+        "creative_voice": 0.5
+      },
+      "per_route_f1": {
+        "anti_overthink": 1.0,
+        "code_rigor": 1.0,
+        "anti_slop": 0.4,
+        "concise_direct": 0.3333,
+        "step_by_step": 0.8571,
+        "factual_grounded": 0.75,
+        "structured_format": 0.6,
+        "creative_voice": 0.6667
+      },
+      "long_agentic_routing_acc": 0.9856,
+      "long_agentic_non_bypass_rate": 0.9856,
+      "long_agentic_route_dist": {
+        "bypass": 3,
+        "anti_overthink": 113,
+        "code_rigor": 92
+      },
+      "n_multi_val": 25,
+      "n_long_val": 208,
+      "n_active_multi_routes": 8,
+      "lambda": 1000.0,
+      "n_multi_train": 95,
+      "n_long_train_sampled": 33,
+      "n_long_train_pool": 789
+    },
+    "24": {
+      "multi_macro_f1": 0.527,
+      "multi_exact_match": 0.28,
+      "multi_bypass_specificity": 1.0,
+      "multi_route_hit": 0.56,
+      "per_route_recall": {
+        "anti_overthink": 0.25,
+        "code_rigor": 0.6667,
+        "anti_slop": 0.25,
+        "concise_direct": 0.2,
+        "step_by_step": 0.5,
+        "factual_grounded": 0.4,
+        "structured_format": 0.3333,
+        "creative_voice": 0.5
+      },
+      "per_route_f1": {
+        "anti_overthink": 0.4,
+        "code_rigor": 0.8,
+        "anti_slop": 0.3333,
+        "concise_direct": 0.3333,
+        "step_by_step": 0.6667,
+        "factual_grounded": 0.5714,
+        "structured_format": 0.4444,
+        "creative_voice": 0.6667
+      },
+      "long_agentic_routing_acc": 0.9904,
+      "long_agentic_non_bypass_rate": 0.9904,
+      "long_agentic_route_dist": {
+        "bypass": 2,
+        "anti_overthink": 52,
+        "code_rigor": 154
+      },
+      "n_multi_val": 25,
+      "n_long_val": 208,
+      "n_active_multi_routes": 7,
+      "lambda": 1000.0,
+      "n_multi_train": 95,
+      "n_long_train_sampled": 33,
+      "n_long_train_pool": 789
+    },
+    "32": {
+      "multi_macro_f1": 0.4869,
+      "multi_exact_match": 0.28,
+      "multi_bypass_specificity": 1.0,
+      "multi_route_hit": 0.56,
+      "per_route_recall": {
+        "anti_overthink": 0.25,
+        "code_rigor": 0.6667,
+        "anti_slop": 0.25,
+        "concise_direct": 0.2,
+        "step_by_step": 0.75,
+        "factual_grounded": 0.2,
+        "structured_format": 0.0,
+        "creative_voice": 1.0
+      },
+      "per_route_f1": {
+        "anti_overthink": 0.2857,
+        "code_rigor": 0.8,
+        "anti_slop": 0.2857,
+        "concise_direct": 0.3333,
+        "step_by_step": 0.8571,
+        "factual_grounded": 0.3333,
+        "structured_format": 0.0,
+        "creative_voice": 1.0
+      },
+      "long_agentic_routing_acc": 0.9808,
+      "long_agentic_non_bypass_rate": 0.9808,
+      "long_agentic_route_dist": {
+        "bypass": 4,
+        "anti_overthink": 108,
+        "code_rigor": 96
+      },
+      "n_multi_val": 25,
+      "n_long_val": 208,
+      "n_active_multi_routes": 7,
+      "lambda": 0.1,
+      "n_multi_train": 95,
+      "n_long_train_sampled": 33,
+      "n_long_train_pool": 789
+    }
+  },
+  "artifacts": {
+    "bundle_routed": "/root/.gemini/antigravity-cli/scratch/opencast/artifacts/v062_bundles/gemma4-31b-exl3/gemma4-31b-exl3_v062_routed.ocv6",
+    "bundle_think_only": "/root/.gemini/antigravity-cli/scratch/opencast/artifacts/v062_bundles/gemma4-31b-exl3/gemma4-31b-exl3_v062_think_only.ocv6",
+    "router_npz": "/root/.gemini/antigravity-cli/scratch/opencast/artifacts/v062_bundles/gemma4-31b-exl3/router_weights.npz"
+  }
+}
