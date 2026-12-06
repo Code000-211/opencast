@@ -462,5 +462,181 @@ class TestPruningGateAndOcv6RoundTrip(unittest.TestCase):
             server.server_close()
 
 
+class TestV07DeepAutoEvalAndStrictGate(unittest.TestCase):
+    def test_per_domain_50_and_agentic_30_loading(self) -> None:
+        stage_a_meta = Path(
+            "/root/.gemini/antigravity-cli/scratch/opencast_backup_iks/opencast_work_20261206/long_gen/flint-iq8r/stageA_meta.jsonl"
+        )
+        prompts = eme.build_multidomain_benchmark(
+            DATA_DIR,
+            per_domain=50,
+            seed=42,
+            agentic_n=30,
+            stage_a_meta_path=stage_a_meta if stage_a_meta.exists() else None,
+        )
+        self.assertEqual(len(prompts), 330)
+        counts: dict[str, int] = {}
+        for p in prompts:
+            counts[p.domain] = counts.get(p.domain, 0) + 1
+        for dom in ("ifeval", "wildbench", "simpleqa", "gpqa", "bfcl", "short_qa_control"):
+            self.assertEqual(counts[dom], 50, f"Expected 50 prompts for {dom}")
+        self.assertEqual(counts["agentic_long"], 30)
+
+        # Determinism check for agentic_long
+        ag2 = eme.load_agentic_long_prompts(
+            30,
+            seed=42,
+            stage_a_meta_path=stage_a_meta if stage_a_meta.exists() else None,
+        )
+        ag1 = [p for p in prompts if p.domain == "agentic_long"]
+        self.assertEqual([p.id for p in ag1], [p.id for p in ag2])
+        self.assertGreaterEqual(len({p.meta["task"] for p in ag1}), 5)
+
+    def test_agentic_long_scorer_and_comparison(self) -> None:
+        p = eme.EvalPrompt(
+            id="agentic_test",
+            domain="agentic_long",
+            target_experts=["code_rigor", "anti_overthink"],
+            messages=[{"role": "user", "content": "Fix the build error."}],
+            tools=[{"type": "function", "function": {"name": "bash", "parameters": {"type": "object"}}}],
+        )
+        r_ok = eme.score_agentic_long(
+            p,
+            "<think>check</think>",
+            tool_calls=[{"function": {"name": "bash", "arguments": '{"cmd": "pytest"}'}}],
+            total_tok=300,
+            think_tok=250,
+            max_tokens=2048,
+        )
+        r_censored = eme.score_agentic_long(
+            p,
+            "<think>endless reasoning loop...",
+            tool_calls=[],
+            total_tok=2048,
+            think_tok=2048,
+            max_tokens=2048,
+        )
+        r_bad_json = eme.score_agentic_long(
+            p,
+            "",
+            tool_calls=[{"function": {"name": "bash", "arguments": "{broken"}}],
+            total_tok=120,
+            max_tokens=2048,
+        )
+        self.assertTrue(r_ok["clean_finish"])
+        self.assertTrue(r_ok["has_tool_call"])
+        self.assertTrue(r_ok["valid_tool_json"])
+        self.assertEqual(r_ok["score"], 1.0)
+        self.assertTrue(r_censored["censored"])
+        self.assertFalse(r_censored["clean_finish"])
+        self.assertEqual(r_censored["score"], 0.0)
+        self.assertFalse(r_bad_json["valid_tool_json"])
+        self.assertEqual(r_bad_json["score"], 0.0)
+
+        cmp = eme.compare_agentic_arms(
+            {"mean_total_tok": 1000.0, "censored_rate": 0.20, "valid_tool_call_rate": 0.80},
+            {"mean_total_tok": 750.0, "censored_rate": 0.05, "valid_tool_call_rate": 0.80},
+        )
+        self.assertAlmostEqual(cmp["token_reduction_pct"], 0.25, places=4)
+        self.assertAlmostEqual(cmp["rescued_censored_rate"], 0.15, places=4)
+        self.assertAlmostEqual(cmp["tool_call_preservation"], 1.0, places=4)
+
+    def test_v07_strict_zero_regression_gate(self) -> None:
+        stock = {
+            "domains": {
+                "ifeval": {"score": 0.80, "mean_total_tok": 500.0},
+                "wildbench": {"score": 0.70, "distinct_3": 0.80, "slop_rate": 0.05, "degeneration_rate": 0.0, "mean_total_tok": 600.0},
+                "simpleqa": {"score": 0.40, "mean_total_tok": 400.0},
+                "gpqa": {"score": 0.50, "mean_total_tok": 1000.0},
+                "bfcl": {"score": 0.80, "mean_total_tok": 200.0},
+                "short_qa_control": {"score": 0.98, "mean_chars": 30.0, "verbosity_blowup_rate": 0.0, "degeneration_rate": 0.0},
+                "agentic_long": {"score": 0.85, "valid_tool_call_rate": 0.85, "censored_rate": 0.15, "degeneration_rate": 0.0, "mean_total_tok": 1200.0},
+            }
+        }
+        steered = json.loads(json.dumps(stock))
+        # Route 6 (ifeval): improves score (+0.04) -> KEEP
+        steered["domains"]["ifeval"]["score"] = 0.84
+        # Route 5 (simpleqa): neutral score (0.40) but >=10% token reduction (400 -> 340 = -15%) -> KEEP
+        steered["domains"]["simpleqa"]["mean_total_tok"] = 340.0
+        # Route 2 (wildbench): neutral score (0.70) and NO token reduction -> PRUNE in strict_v07!
+        # Route 1 (bfcl/agentic_long): improves agentic_long (+0.05) -> KEEP
+        steered["domains"]["agentic_long"]["score"] = 0.90
+        steered["domains"]["agentic_long"]["censored_rate"] = 0.05
+        steered["domains"]["agentic_long"]["mean_total_tok"] = 960.0
+
+        rmap = [
+            [-1, 0, -1],
+            [-1, 0, 1],
+            [-1, -1, 2],
+            [-1, -1, -1],
+            [-1, 0, -1],
+            [-1, 0, 5],
+            [-1, 0, 6],
+            [-1, -1, -1],
+        ]
+        pruned, rep = eme.compute_pruned_route_map(stock, steered, rmap, tolerance=0.015, strict_v07=True)
+        self.assertEqual(set(rep["kept_routes"]), {1, 5, 6})
+        self.assertEqual(rep["pruned_routes"], [2])
+        self.assertFalse(rep["control_regressed"])
+        self.assertFalse(rep["coding_regressed"])
+        self.assertIsNotNone(rep["agentic_comparison"])
+
+        # Now regress BFCL (coding guard) by 2pp (> 1.5pp tolerance) -> prunes ALL active answer experts!
+        steered_bad_code = json.loads(json.dumps(steered))
+        steered_bad_code["domains"]["bfcl"]["score"] = 0.775
+        pruned2, rep2 = eme.compute_pruned_route_map(stock, steered_bad_code, rmap, tolerance=0.015, strict_v07=True)
+        self.assertTrue(rep2["coding_regressed"])
+        self.assertTrue(rep2["all_answer_experts_off"])
+        self.assertEqual(pruned2[6][2], -1)
+
+    def test_sweep_expert_scales_coordinate_api(self) -> None:
+        stock = {
+            "macro_score": 0.65,
+            "domains": {
+                "ifeval": {"score": 0.75, "mean_total_tok": 500.0},
+                "simpleqa": {"score": 0.40, "mean_total_tok": 400.0},
+                "bfcl": {"score": 0.80, "mean_total_tok": 200.0},
+                "short_qa_control": {"score": 1.0, "mean_chars": 25.0, "verbosity_blowup_rate": 0.0, "degeneration_rate": 0.0},
+            },
+        }
+        rmap = [
+            [-1, 0, -1],
+            [-1, 0, 1],   # bfcl: only alpha=0.018 improves (+0.05)
+            [-1, -1, -1],
+            [-1, -1, -1],
+            [-1, 0, -1],
+            [-1, 0, 5],   # simpleqa: all alphas regress -> should be pruned to -1
+            [-1, 0, 6],   # ifeval: alpha=0.028 gives best gain (+0.08)
+            [-1, -1, -1],
+        ]
+
+        def fake_eval(cfg: dict) -> dict:
+            e = cfg["expert_idx"]
+            a = cfg["alpha_answer"][e]
+            cand = json.loads(json.dumps(stock))
+            if e == 1:
+                cand["domains"]["bfcl"]["score"] = 0.85 if abs(a - 0.018) < 1e-6 else 0.78
+            elif e == 5:
+                cand["domains"]["simpleqa"]["score"] = 0.35  # always regresses
+            elif e == 6:
+                cand["domains"]["ifeval"]["score"] = 0.75 + (0.08 if abs(a - 0.028) < 1e-6 else 0.02)
+            return cand
+
+        res = eme.sweep_expert_scales(
+            stock,
+            rmap,
+            fake_eval,
+            alpha_grid=[0.010, 0.018, 0.028],
+            target_cos_scale_grid=[1.0],
+            tolerance=0.015,
+        )
+        self.assertEqual(set(res["kept_routes"]), {1, 6})
+        self.assertEqual(res["pruned_routes"], [5])
+        self.assertAlmostEqual(res["best_expert_alpha_answer"][1], 0.018, places=5)
+        self.assertAlmostEqual(res["best_expert_alpha_answer"][5], 0.0, places=5)
+        self.assertAlmostEqual(res["best_expert_alpha_answer"][6], 0.028, places=5)
+        self.assertEqual(res["pruned_route_map"][5][2], -1)
+
+
 if __name__ == "__main__":
     unittest.main()

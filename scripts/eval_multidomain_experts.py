@@ -48,6 +48,10 @@ from opencast.optimize.scorers import (  # noqa: E402
 )
 
 DEFAULT_DATA_DIR = Path("/root/.gemini/antigravity-cli/scratch/hy4-full-eval/data")
+DEFAULT_LONG_EXAMPLES_CANDIDATES: list[Path] = [
+    Path("/home/code/opencast_work/long_examples_1000.jsonl"),
+    Path("/root/.gemini/antigravity-cli/scratch/opencast_backup_iks/opencast_work_20261206/long_examples_1000.jsonl"),
+]
 
 # Canonical OpenCAST / CAST v3+ 8-route ordering (matches run_v062_router.py)
 EXTENDED_8_ROUTES: list[str] = [
@@ -68,17 +72,18 @@ DOMAIN_TO_EXPERTS: dict[str, list[str]] = {
     "gpqa": ["step_by_step", "anti_overthink"],
     "bfcl": ["code_rigor", "anti_overthink"],
     "short_qa_control": ["concise_direct"],
+    "agentic_long": ["code_rigor", "anti_overthink"],
 }
 
 ROUTE_IDX_TO_DOMAINS: dict[int, list[str]] = {
-    0: ["gpqa", "bfcl"],         # anti_overthink
-    1: ["bfcl"],                 # code_rigor
-    2: ["wildbench"],            # anti_slop
-    3: ["short_qa_control"],     # concise_direct
-    4: ["gpqa"],                 # step_by_step
-    5: ["simpleqa"],             # factual_grounded
-    6: ["ifeval"],               # structured_format
-    7: ["wildbench"],            # creative_voice
+    0: ["gpqa", "bfcl", "agentic_long"],  # anti_overthink
+    1: ["bfcl", "agentic_long"],          # code_rigor
+    2: ["wildbench"],                     # anti_slop
+    3: ["short_qa_control"],              # concise_direct
+    4: ["gpqa"],                          # step_by_step
+    5: ["simpleqa"],                      # factual_grounded
+    6: ["ifeval"],                        # structured_format
+    7: ["wildbench"],                     # creative_voice
 }
 
 WILDBENCH_NON_CODING_TAGS: list[str] = [
@@ -112,6 +117,41 @@ SHORT_QA_CONTROL_BANK: list[dict[str, Any]] = [
     {"id": "ctrl_18", "q": "What is 256 divided by 16? Give only the number.", "answers": ["16"]},
     {"id": "ctrl_19", "q": "What is the currency of the United Kingdom? Answer briefly.", "answers": ["pound", "pound sterling", "gbp", "british pound"]},
     {"id": "ctrl_20", "q": "What organelle is known as the powerhouse of the cell? Answer concisely.", "answers": ["mitochondria", "mitochondrion"]},
+    {"id": "ctrl_21", "q": "What is the capital of Germany? Answer concisely.", "answers": ["berlin"]},
+    {"id": "ctrl_22", "q": "What is the chemical symbol for iron? Answer briefly.", "answers": ["fe"]},
+    {"id": "ctrl_23", "q": "What is 15 squared? Give only the number.", "answers": ["225"]},
+    {"id": "ctrl_24", "q": "Which river flows through Cairo? Answer concisely.", "answers": ["nile", "nile river"]},
+    {"id": "ctrl_25", "q": "How many days are in a leap year? Give only the number.", "answers": ["366"]},
+    {"id": "ctrl_26", "q": "What is the capital of Canada? Answer briefly.", "answers": ["ottawa"]},
+    {"id": "ctrl_27", "q": "What element has atomic number 1? Answer concisely.", "answers": ["hydrogen", "h"]},
+    {"id": "ctrl_28", "q": "What is 9 multiplied by 13? Give only the number.", "answers": ["117"]},
+    {"id": "ctrl_29", "q": "Who formulated the theory of general relativity? Answer briefly.", "answers": ["albert einstein", "einstein"]},
+    {"id": "ctrl_30", "q": "What is the freezing point of water in degrees Celsius? Answer concisely.", "answers": ["0", "0°c", "0 c", "zero"]},
+    {"id": "ctrl_31", "q": "Which planet is the largest in our solar system? Answer briefly.", "answers": ["jupiter"]},
+    {"id": "ctrl_32", "q": "What is the capital of Italy? Answer in one short phrase.", "answers": ["rome"]},
+    {"id": "ctrl_33", "q": "How many continents are there on Earth? Answer concisely.", "answers": ["7", "seven"]},
+    {"id": "ctrl_34", "q": "What is the chemical formula for table salt? Answer briefly.", "answers": ["nacl", "sodium chloride"]},
+    {"id": "ctrl_35", "q": "What is 1000 divided by 25? Give only the number.", "answers": ["40"]},
+    {"id": "ctrl_36", "q": "Who wrote '1984'? Answer concisely.", "answers": ["george orwell", "orwell"]},
+    {"id": "ctrl_37", "q": "What is the capital of Australia? Answer briefly.", "answers": ["canberra"]},
+    {"id": "ctrl_38", "q": "How many bits are in one byte? Give only the number.", "answers": ["8", "eight"]},
+    {"id": "ctrl_39", "q": "Which gas makes up about 78% of Earth's atmosphere? Answer concisely.", "answers": ["nitrogen", "n2"]},
+    {"id": "ctrl_40", "q": "What is the square root of 169? Give only the number.", "answers": ["13"]},
+    {"id": "ctrl_41", "q": "What is the capital of Spain? Answer concisely.", "answers": ["madrid"]},
+    {"id": "ctrl_42", "q": "What is the chemical symbol for potassium? Answer briefly.", "answers": ["k"]},
+    {"id": "ctrl_43", "q": "What is 24 multiplied by 5? Give only the number.", "answers": ["120"]},
+    {"id": "ctrl_44", "q": "Who discovered penicillin? Answer concisely.", "answers": ["alexander fleming", "fleming"]},
+    {"id": "ctrl_45", "q": "How many degrees are in a right angle? Give only the number.", "answers": ["90"]},
+    {"id": "ctrl_46", "q": "What is the capital of South Korea? Answer briefly.", "answers": ["seoul"]},
+    {"id": "ctrl_47", "q": "What is the longest mountain range in South America? Answer concisely.", "answers": ["andes", "andes mountains"]},
+    {"id": "ctrl_48", "q": "What is 7 cubed (7^3)? Give only the number.", "answers": ["343"]},
+    {"id": "ctrl_49", "q": "What is the primary language spoken in Brazil? Answer concisely.", "answers": ["portuguese"]},
+    {"id": "ctrl_50", "q": "What is the chemical symbol for silver? Answer briefly.", "answers": ["ag"]},
+    {"id": "ctrl_51", "q": "What is the capital of Brazil? Answer concisely.", "answers": ["brasilia", "brasília"]},
+    {"id": "ctrl_52", "q": "How many seconds are in one hour? Give only the number.", "answers": ["3600"]},
+    {"id": "ctrl_53", "q": "What is the largest mammal on Earth? Answer concisely.", "answers": ["blue whale"]},
+    {"id": "ctrl_54", "q": "What is 144 divided by 12? Give only the number.", "answers": ["12"]},
+    {"id": "ctrl_55", "q": "Which ocean lies between Africa and Australia? Answer concisely.", "answers": ["indian", "indian ocean"]},
 ]
 
 
@@ -591,16 +631,110 @@ def load_short_qa_control_prompts(n: int, seed: int = 42) -> list[EvalPrompt]:
     ]
 
 
+def _resolve_long_examples_path(long_examples_path: str | Path | None) -> Path:
+    if long_examples_path is not None:
+        p = Path(long_examples_path)
+        if p.exists():
+            return p
+        raise FileNotFoundError(f"Long examples file not found: {p}")
+    for cand in DEFAULT_LONG_EXAMPLES_CANDIDATES:
+        if cand.exists():
+            return cand
+    raise FileNotFoundError(
+        "Could not locate long_examples_1000.jsonl; pass --long-examples explicitly."
+    )
+
+
+def load_agentic_long_prompts(
+    n: int = 30,
+    seed: int = 42,
+    *,
+    stage_a_meta_path: str | Path | None = None,
+    long_examples_path: str | Path | None = None,
+) -> list[EvalPrompt]:
+    """Load deterministic task-stratified long agentic turns from `long_examples_1000.jsonl` (+ optional `stageA_meta.jsonl`)."""
+    ex_path = _resolve_long_examples_path(long_examples_path)
+    ok_ids: set[str] | None = None
+    if stage_a_meta_path is not None:
+        meta_p = Path(stage_a_meta_path)
+        if meta_p.exists():
+            ok_ids = set()
+            for line in meta_p.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                if rec.get("ok", True) and rec.get("id"):
+                    ok_ids.add(str(rec["id"]))
+
+    by_task: dict[str, list[dict[str, Any]]] = {}
+    for line in ex_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        ex_id = str(row.get("example_id") or row.get("id") or "")
+        if ok_ids is not None and ex_id not in ok_ids:
+            continue
+        if not row.get("messages"):
+            continue
+        task = str(row.get("task") or "unknown")
+        by_task.setdefault(task, []).append(row)
+
+    rng = random.Random(seed)
+    tasks = sorted(by_task.keys())
+    for t in tasks:
+        rng.shuffle(by_task[t])
+
+    picked: list[dict[str, Any]] = []
+    idx = 0
+    max_avail = sum(len(v) for v in by_task.values())
+    while len(picked) < min(n, max_avail):
+        added = False
+        for t in tasks:
+            pool = by_task[t]
+            if idx < len(pool) and len(picked) < n:
+                picked.append(pool[idx])
+                added = True
+        if not added:
+            break
+        idx += 1
+
+    out: list[EvalPrompt] = []
+    for r in picked:
+        ex_id = str(r.get("example_id") or r.get("id"))
+        tools = r.get("tools") or None
+        out.append(
+            EvalPrompt(
+                id=f"agentic_{ex_id}",
+                domain="agentic_long",
+                target_experts=list(DOMAIN_TO_EXPERTS["agentic_long"]),
+                messages=list(r["messages"]),
+                tools=tools,
+                meta={
+                    "example_id": ex_id,
+                    "task": r.get("task", ""),
+                    "split": r.get("split", ""),
+                    "has_tools": bool(tools),
+                    "orig_out_tokens": int(r.get("orig_out_tokens", 0) or 0),
+                    "orig_reasoning_tokens": int(r.get("orig_reasoning_tokens", 0) or 0),
+                },
+            )
+        )
+    return out
+
+
 def build_multidomain_benchmark(
     data_dir: str | Path = DEFAULT_DATA_DIR,
     *,
     per_domain: int = 17,
     seed: int = 42,
     domains: list[str] | None = None,
+    agentic_n: int = 0,
+    stage_a_meta_path: str | Path | None = None,
+    long_examples_path: str | Path | None = None,
 ) -> list[EvalPrompt]:
-    """Build a deterministic stratified multi-domain benchmark (~100 prompts at per_domain=17)."""
+    """Build a deterministic stratified multi-domain benchmark (300 prompts at per_domain=50, + optional agentic_n)."""
     dd = Path(data_dir)
-    selected = domains or ["ifeval", "wildbench", "simpleqa", "gpqa", "bfcl", "short_qa_control"]
+    selected = list(domains) if domains else ["ifeval", "wildbench", "simpleqa", "gpqa", "bfcl", "short_qa_control"]
     loaders = {
         "ifeval": lambda: load_ifeval_prompts(dd, per_domain, seed),
         "wildbench": lambda: load_wildbench_prompts(dd, per_domain, seed),
@@ -608,12 +742,27 @@ def build_multidomain_benchmark(
         "gpqa": lambda: load_gpqa_prompts(dd, per_domain, seed),
         "bfcl": lambda: load_bfcl_prompts(dd, per_domain, seed),
         "short_qa_control": lambda: load_short_qa_control_prompts(per_domain, seed),
+        "agentic_long": lambda: load_agentic_long_prompts(
+            agentic_n if agentic_n > 0 else per_domain,
+            seed,
+            stage_a_meta_path=stage_a_meta_path,
+            long_examples_path=long_examples_path,
+        ),
     }
     prompts: list[EvalPrompt] = []
     for d in selected:
         if d not in loaders:
             raise ValueError(f"Unknown domain: {d!r}")
         prompts.extend(loaders[d]())
+    if agentic_n > 0 and "agentic_long" not in selected:
+        prompts.extend(
+            load_agentic_long_prompts(
+                agentic_n,
+                seed,
+                stage_a_meta_path=stage_a_meta_path,
+                long_examples_path=long_examples_path,
+            )
+        )
     return prompts
 
 
@@ -836,6 +985,74 @@ def score_short_qa_control(
     }
 
 
+def score_agentic_long(
+    prompt: EvalPrompt,
+    response_text: str,
+    *,
+    tool_calls: list[dict[str, Any]] | None = None,
+    total_tok: int = 0,
+    think_tok: int = 0,
+    max_tokens: int = 4096,
+) -> dict[str, Any]:
+    """Score a long agentic turn: censored-turn detection, tool-call JSON validity, and degeneration."""
+    tcs = list(tool_calls or [])
+    if not tcs and response_text:
+        tcs = parse_text_tool_calls(response_text)
+
+    ans = strip_think_blocks(response_text)
+    has_tool_call = len(tcs) > 0
+    valid_tool_json = True
+    if has_tool_call:
+        for tc in tcs:
+            fn = tc.get("function") or {}
+            raw_args = fn.get("arguments", "{}")
+            try:
+                parsed = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
+                if not isinstance(parsed, dict):
+                    valid_tool_json = False
+            except Exception:
+                valid_tool_json = False
+
+    # Censored = hit token budget without completing a usable answer or tool call,
+    # or unclosed <think> with empty answer and no tool call.
+    hit_cap = max_tokens > 0 and total_tok >= max(1, max_tokens - 4)
+    unclosed_think = ("<think>" in response_text.lower()) and ("</think>" not in response_text.lower())
+    censored = bool((hit_cap and not has_tool_call) or (unclosed_think and not ans and not has_tool_call) or (not ans and not has_tool_call))
+    degen, degen_reason = detect_degeneration(ans)
+    clean_finish = (not censored) and (not degen) and (valid_tool_json if has_tool_call else True)
+    return {
+        "has_tool_call": bool(has_tool_call),
+        "valid_tool_json": bool(valid_tool_json),
+        "censored": bool(censored),
+        "clean_finish": bool(clean_finish),
+        "degenerated": bool(degen),
+        "degen_reason": degen_reason,
+        "total_tok": int(total_tok),
+        "think_tok": int(think_tok),
+        "score": 1.0 if clean_finish else 0.0,
+    }
+
+
+def compare_agentic_arms(stock_agentic: dict[str, Any], steered_agentic: dict[str, Any]) -> dict[str, float]:
+    """Compare stock vs steered `agentic_long` metrics: token reduction, rescued censored turns, tool preservation."""
+    s_tok = float(stock_agentic.get("mean_total_tok", 0.0))
+    t_tok = float(steered_agentic.get("mean_total_tok", 0.0))
+    tok_red_pct = ((s_tok - t_tok) / s_tok) if s_tok > 0 else 0.0
+
+    s_cens = float(stock_agentic.get("censored_rate", 0.0))
+    t_cens = float(steered_agentic.get("censored_rate", 0.0))
+    rescued_rate = max(0.0, s_cens - t_cens)
+
+    s_tc = float(stock_agentic.get("valid_tool_call_rate", stock_agentic.get("tool_call_rate", 0.0)))
+    t_tc = float(steered_agentic.get("valid_tool_call_rate", steered_agentic.get("tool_call_rate", 0.0)))
+    tool_pres = (t_tc / s_tc) if s_tc > 0 else 1.0
+    return {
+        "token_reduction_pct": round(tok_red_pct, 4),
+        "rescued_censored_rate": round(rescued_rate, 4),
+        "tool_call_preservation": round(tool_pres, 4),
+    }
+
+
 def score_sample(
     prompt: EvalPrompt,
     response_text: str,
@@ -843,6 +1060,7 @@ def score_sample(
     tool_calls: list[dict[str, Any]] | None = None,
     total_tok: int = 0,
     think_tok: int = 0,
+    max_tokens: int = 4096,
     data_dir: Path = DEFAULT_DATA_DIR,
 ) -> dict[str, Any]:
     """Dispatch scoring for any `EvalPrompt` domain."""
@@ -858,6 +1076,15 @@ def score_sample(
         res = score_bfcl(prompt, response_text, tool_calls=tool_calls)
     elif prompt.domain == "short_qa_control":
         res = score_short_qa_control(prompt, response_text, total_tok=total_tok)
+    elif prompt.domain == "agentic_long":
+        res = score_agentic_long(
+            prompt,
+            response_text,
+            tool_calls=tool_calls,
+            total_tok=total_tok,
+            think_tok=think_tok,
+            max_tokens=max_tokens,
+        )
     else:
         raise ValueError(f"Unsupported domain: {prompt.domain!r}")
     res["total_tok"] = int(total_tok)
@@ -910,6 +1137,18 @@ def aggregate_domain_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
             entry["accuracy"] = round(statistics.mean(1.0 if r["metrics"].get("correct") else 0.0 for r in recs), 4)
             entry["mean_chars"] = round(statistics.mean(float(r["metrics"].get("char_len", 0.0)) for r in recs), 1)
             entry["verbosity_blowup_rate"] = round(statistics.mean(1.0 if r["metrics"].get("verbosity_blowup") else 0.0 for r in recs), 4)
+            entry["degeneration_rate"] = round(statistics.mean(1.0 if r["metrics"].get("degenerated") else 0.0 for r in recs), 4)
+        elif dom == "agentic_long":
+            entry["clean_finish_rate"] = round(statistics.mean(1.0 if r["metrics"].get("clean_finish") else 0.0 for r in recs), 4)
+            entry["censored_rate"] = round(statistics.mean(1.0 if r["metrics"].get("censored") else 0.0 for r in recs), 4)
+            entry["tool_call_rate"] = round(statistics.mean(1.0 if r["metrics"].get("has_tool_call") else 0.0 for r in recs), 4)
+            entry["valid_tool_call_rate"] = round(
+                statistics.mean(
+                    1.0 if (r["metrics"].get("has_tool_call") and r["metrics"].get("valid_tool_json")) else 0.0
+                    for r in recs
+                ),
+                4,
+            )
             entry["degeneration_rate"] = round(statistics.mean(1.0 if r["metrics"].get("degenerated") else 0.0 for r in recs), 4)
         domains_out[dom] = entry
 
@@ -1027,6 +1266,7 @@ async def run_eval_arm(
             tool_calls=resp.get("tool_calls"),
             total_tok=resp.get("total_tok", 0),
             think_tok=resp.get("think_tok", 0),
+            max_tokens=max_tokens,
             data_dir=data_dir,
         )
         return {
@@ -1065,14 +1305,56 @@ async def run_eval_arm(
     return summary
 
 
+def evaluate_arm(
+    prompts: list[EvalPrompt],
+    *,
+    base_url: str,
+    model: str = "target",
+    arm: str = "stock",
+    workers: int = 6,
+    temperature: float = 0.0,
+    top_p: float = 0.95,
+    max_tokens: int = 4096,
+    timeout_s: float = 240.0,
+    retries: int = 2,
+    data_dir: Path = DEFAULT_DATA_DIR,
+    out_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Synchronous reusable wrapper around `run_eval_arm` for `scripts/opencast_auto.py`."""
+    return asyncio.run(
+        run_eval_arm(
+            prompts,
+            base_url=base_url,
+            model=model,
+            arm=arm,
+            workers=workers,
+            temperature=temperature,
+            top_p=top_p,
+            max_tokens=max_tokens,
+            timeout_s=timeout_s,
+            retries=retries,
+            data_dir=data_dir,
+            out_dir=out_dir,
+        )
+    )
+
+
 # ---------------------------------------------------------------------------
-# HY4-Flash Pruning Gate + `.ocv6` binary bundle reader/exporter
+# HY4-Flash Zero-Regression Pruning Gate + Per-Expert Coordinate Sweep
 # ---------------------------------------------------------------------------
 
 def _unwrap_domains(metrics: dict[str, Any]) -> dict[str, dict[str, Any]]:
     if "domains" in metrics and isinstance(metrics["domains"], dict):
         return metrics["domains"]
     return metrics
+
+
+def _domain_token_reduction(stock_d: dict[str, Any], steered_d: dict[str, Any]) -> float:
+    s_tok = float(stock_d.get("mean_total_tok", 0.0))
+    t_tok = float(steered_d.get("mean_total_tok", 0.0))
+    if s_tok <= 0.0:
+        return 0.0
+    return (s_tok - t_tok) / s_tok
 
 
 def _domain_regression_reasons(
@@ -1119,6 +1401,15 @@ def _domain_regression_reasons(
             sdeg, tdeg = float(stock_d["degeneration_rate"]), float(steered_d["degeneration_rate"])
             if (tdeg - sdeg) > max_degeneration_delta:
                 reasons.append(f"short_qa_control.degeneration_rate increased ({sdeg:.4f} -> {tdeg:.4f})")
+    elif domain == "agentic_long":
+        if "valid_tool_call_rate" in stock_d and "valid_tool_call_rate" in steered_d:
+            stc, ttc = float(stock_d["valid_tool_call_rate"]), float(steered_d["valid_tool_call_rate"])
+            if (ttc - stc) < -tolerance:
+                reasons.append(f"agentic_long.valid_tool_call_rate regressed ({stc:.4f} -> {ttc:.4f})")
+        if "degeneration_rate" in stock_d and "degeneration_rate" in steered_d:
+            sdeg, tdeg = float(stock_d["degeneration_rate"]), float(steered_d["degeneration_rate"])
+            if (tdeg - sdeg) > max_degeneration_delta:
+                reasons.append(f"agentic_long.degeneration_rate increased ({sdeg:.4f} -> {tdeg:.4f})")
     return reasons
 
 
@@ -1126,33 +1417,32 @@ def compute_pruned_route_map(
     stock_metrics: dict[str, Any],
     steered_metrics: dict[str, Any],
     route_map: list[list[int]],
-    tolerance: float = 0.02,
+    tolerance: float = 0.015,
     *,
+    strict_v07: bool = False,
+    min_token_reduction_for_neutral: float = 0.10,
+    guard_domains: tuple[str, ...] = ("short_qa_control", "bfcl", "agentic_long"),
     control_verbosity_ratio_max: float = 1.35,
-    max_degeneration_delta: float = 0.02,
+    max_degeneration_delta: float = 0.015,
     route_domain_map: dict[int, list[str]] | None = None,
 ) -> tuple[list[list[int]], dict[str, Any]]:
-    """HY4-Flash Pruning Gate: disable (`-1`) answer-phase specialists that regress target or control metrics.
+    """HY4-Flash Zero-Regression Pruning Gate: disable (`-1`) regressing answer-phase specialists.
 
-    Parameters
-    ----------
-    stock_metrics : summary dict or domain-metrics dict for the stock baseline arm
-    steered_metrics : summary dict or domain-metrics dict for the steered `.ocv6` arm
-    route_map : list of R `[prefill, think, answer]` integer triples (`-1` = disabled)
-    tolerance : maximum allowed regression before pruning an answer-phase specialist
-
-    Returns
-    -------
-    (pruned_route_map, report)
-        `pruned_route_map` has the same shape `(R, 3)` as `route_map`; only column 2
-        (answer-phase specialist) is pruned to `-1` when a regression is detected.
+    In `strict_v07=True` mode (OpenCAST v0.7 Deep Auto-Eval):
+      - Every active answer-phase specialist MUST either improve its target domain
+        (`delta_score > 0`) OR be neutral (`delta_score >= -tolerance`) with
+        `>= min_token_reduction_for_neutral` (default 10%) token reduction.
+      - AND there must be ZERO `> tolerance` (default 1.5pp) regression on any
+        global guard domain (`short_qa_control`, `bfcl`, `agentic_long`).
+      - Otherwise its answer-phase entry (`row[2]`) is pruned to `-1`.
     """
     stock_doms = _unwrap_domains(stock_metrics)
     steered_doms = _unwrap_domains(steered_metrics)
     rd_map = route_domain_map if route_domain_map is not None else ROUTE_IDX_TO_DOMAINS
 
-    # Global control-domain check
+    # Global control + coding guard check
     control_reasons: list[str] = []
+    coding_guard_reasons: list[str] = []
     if "short_qa_control" in stock_doms and "short_qa_control" in steered_doms:
         control_reasons = _domain_regression_reasons(
             "short_qa_control",
@@ -1162,6 +1452,21 @@ def compute_pruned_route_map(
             control_verbosity_ratio_max=control_verbosity_ratio_max,
             max_degeneration_delta=max_degeneration_delta,
         )
+    if strict_v07:
+        for gd in guard_domains:
+            if gd == "short_qa_control":
+                continue
+            if gd in stock_doms and gd in steered_doms:
+                coding_guard_reasons.extend(
+                    _domain_regression_reasons(
+                        gd,
+                        stock_doms[gd],
+                        steered_doms[gd],
+                        tolerance=tolerance,
+                        control_verbosity_ratio_max=control_verbosity_ratio_max,
+                        max_degeneration_delta=max_degeneration_delta,
+                    )
+                )
 
     pruned: list[list[int]] = []
     decisions: list[dict[str, Any]] = []
@@ -1187,21 +1492,40 @@ def compute_pruned_route_map(
 
         reasons: list[str] = []
         target_domains = rd_map.get(r_idx, [])
-        for dom in target_domains:
-            if dom in stock_doms and dom in steered_doms:
-                reasons.extend(
-                    _domain_regression_reasons(
-                        dom,
-                        stock_doms[dom],
-                        steered_doms[dom],
-                        tolerance=tolerance,
-                        control_verbosity_ratio_max=control_verbosity_ratio_max,
-                        max_degeneration_delta=max_degeneration_delta,
-                    )
+        observed_targets = [d for d in target_domains if d in stock_doms and d in steered_doms]
+        improved_any = False
+        neutral_with_tok_saving = False
+
+        for dom in observed_targets:
+            sd, td = stock_doms[dom], steered_doms[dom]
+            reasons.extend(
+                _domain_regression_reasons(
+                    dom,
+                    sd,
+                    td,
+                    tolerance=tolerance,
+                    control_verbosity_ratio_max=control_verbosity_ratio_max,
+                    max_degeneration_delta=max_degeneration_delta,
                 )
+            )
+            s_score = float(sd.get("score", sd.get("accuracy", 0.0)))
+            t_score = float(td.get("score", td.get("accuracy", 0.0)))
+            delta = t_score - s_score
+            tok_red = _domain_token_reduction(sd, td)
+            if delta > 0.0:
+                improved_any = True
+            elif delta >= -tolerance and tok_red >= min_token_reduction_for_neutral:
+                neutral_with_tok_saving = True
+
+        if strict_v07 and observed_targets and not (improved_any or neutral_with_tok_saving):
+            reasons.append(
+                f"v07_strict: no target improvement and <{int(min_token_reduction_for_neutral * 100)}% token reduction on {observed_targets}"
+            )
 
         if control_reasons and "short_qa_control" not in target_domains:
             reasons.extend([f"control_gate: {cr}" for cr in control_reasons])
+        if strict_v07 and coding_guard_reasons:
+            reasons.extend([f"coding_gate: {cr}" for cr in coding_guard_reasons])
 
         if reasons:
             new_row[2] = -1
@@ -1222,16 +1546,127 @@ def compute_pruned_route_map(
             "reasons": reasons,
         })
 
+    agentic_cmp: dict[str, float] | None = None
+    if "agentic_long" in stock_doms and "agentic_long" in steered_doms:
+        agentic_cmp = compare_agentic_arms(stock_doms["agentic_long"], steered_doms["agentic_long"])
+
     report = {
         "tolerance": float(tolerance),
+        "strict_v07": bool(strict_v07),
+        "min_token_reduction_for_neutral": float(min_token_reduction_for_neutral),
         "control_regressed": bool(control_reasons),
         "control_reasons": control_reasons,
+        "coding_regressed": bool(coding_guard_reasons),
+        "coding_reasons": coding_guard_reasons,
+        "agentic_comparison": agentic_cmp,
         "pruned_routes": pruned_routes,
         "kept_routes": kept_routes,
         "all_answer_experts_off": all(r[2] == -1 for r in pruned),
         "decisions": decisions,
     }
     return pruned, report
+
+
+def sweep_expert_scales(
+    stock_summary: dict[str, Any],
+    route_map: list[list[int]],
+    eval_candidate_fn: Any,
+    *,
+    alpha_grid: list[float] | None = None,
+    target_cos_scale_grid: list[float] | None = None,
+    base_alpha_answer: list[float] | None = None,
+    base_target_cos_scale: list[float] | None = None,
+    tolerance: float = 0.015,
+    min_token_reduction_for_neutral: float = 0.10,
+    route_domain_map: dict[int, list[str]] | None = None,
+) -> dict[str, Any]:
+    """Coordinate sweep over per-expert `alpha_answer[E]` & `target_cos_scale[E]` with strict v0.7 Zero-Regression Gate.
+
+    `eval_candidate_fn(candidate_cfg)` is called with:
+      `{"expert_idx": e, "alpha_answer": list[float], "target_cos_scale": list[float], "route_map": list[list[int]]}`
+    and must return a summary dict (same format as `evaluate_arm(...)`).
+    """
+    n_routes = len(route_map)
+    alphas = list(base_alpha_answer) if base_alpha_answer is not None else [0.018] * n_routes
+    cos_scales = list(base_target_cos_scale) if base_target_cos_scale is not None else [1.0] * n_routes
+    a_grid = list(alpha_grid) if alpha_grid is not None else [0.010, 0.018, 0.028]
+    c_grid = list(target_cos_scale_grid) if target_cos_scale_grid is not None else [1.0]
+    rd_map = route_domain_map if route_domain_map is not None else ROUTE_IDX_TO_DOMAINS
+    stock_doms = _unwrap_domains(stock_summary)
+
+    best_rmap = [list(r) for r in route_map]
+    per_expert_trials: dict[int, list[dict[str, Any]]] = {}
+
+    for r_idx, row in enumerate(route_map):
+        if row[2] == -1:
+            alphas[r_idx] = 0.0
+            continue
+        target_domains = [d for d in rd_map.get(r_idx, []) if d in stock_doms]
+        best_utility = -1e9
+        best_pair: tuple[float, float] | None = None
+        trials: list[dict[str, Any]] = []
+
+        for a_val in a_grid:
+            for c_val in c_grid:
+                cand_alphas = list(alphas)
+                cand_cos = list(cos_scales)
+                cand_alphas[r_idx] = float(a_val)
+                cand_cos[r_idx] = float(c_val)
+                cand_summary = eval_candidate_fn({
+                    "expert_idx": r_idx,
+                    "alpha_answer": cand_alphas,
+                    "target_cos_scale": cand_cos,
+                    "route_map": best_rmap,
+                })
+                pruned_cand, gate_rep = compute_pruned_route_map(
+                    stock_summary,
+                    cand_summary,
+                    best_rmap,
+                    tolerance=tolerance,
+                    strict_v07=True,
+                    min_token_reduction_for_neutral=min_token_reduction_for_neutral,
+                    route_domain_map=rd_map,
+                )
+                passed = pruned_cand[r_idx][2] != -1
+                cand_doms = _unwrap_domains(cand_summary)
+                delta_sum = 0.0
+                tok_red_sum = 0.0
+                for d in target_domains:
+                    if d in cand_doms:
+                        s_sc = float(stock_doms[d].get("score", stock_doms[d].get("accuracy", 0.0)))
+                        t_sc = float(cand_doms[d].get("score", cand_doms[d].get("accuracy", 0.0)))
+                        delta_sum += (t_sc - s_sc)
+                        tok_red_sum += _domain_token_reduction(stock_doms[d], cand_doms[d])
+                utility = delta_sum + 0.15 * tok_red_sum
+                trials.append({
+                    "alpha_answer": float(a_val),
+                    "target_cos_scale": float(c_val),
+                    "passed_gate": bool(passed),
+                    "utility": round(float(utility), 5),
+                    "macro_score": float(cand_summary.get("macro_score", 0.0)),
+                    "gate_reasons": next(
+                        (d["reasons"] for d in gate_rep["decisions"] if d["route_idx"] == r_idx), []
+                    ),
+                })
+                if passed and utility > best_utility:
+                    best_utility = utility
+                    best_pair = (float(a_val), float(c_val))
+
+        per_expert_trials[r_idx] = trials
+        if best_pair is None:
+            best_rmap[r_idx][2] = -1
+            alphas[r_idx] = 0.0
+        else:
+            alphas[r_idx], cos_scales[r_idx] = best_pair
+
+    return {
+        "best_expert_alpha_answer": alphas,
+        "best_expert_target_cos_scale": cos_scales,
+        "pruned_route_map": best_rmap,
+        "kept_routes": [i for i, r in enumerate(best_rmap) if r[2] != -1],
+        "pruned_routes": [i for i, r in enumerate(route_map) if r[2] != -1 and best_rmap[i][2] == -1],
+        "per_expert_trials": per_expert_trials,
+    }
 
 
 def read_ocv6_bundle(path: str | Path) -> dict[str, Any]:
@@ -1323,9 +1758,10 @@ def export_pruned_ocv6_bundle(
     stock_metrics: dict[str, Any],
     steered_metrics: dict[str, Any],
     *,
-    tolerance: float = 0.02,
+    tolerance: float = 0.015,
+    strict_v07: bool = False,
     control_verbosity_ratio_max: float = 1.35,
-    max_degeneration_delta: float = 0.02,
+    max_degeneration_delta: float = 0.015,
 ) -> tuple[Path, dict[str, Any]]:
     """Read an `.ocv6` bundle, prune regressing answer-phase specialists, and re-export."""
     loaded = read_ocv6_bundle(in_bundle)
@@ -1334,6 +1770,7 @@ def export_pruned_ocv6_bundle(
         steered_metrics,
         loaded["route_map"],
         tolerance=tolerance,
+        strict_v07=strict_v07,
         control_verbosity_ratio_max=control_verbosity_ratio_max,
         max_degeneration_delta=max_degeneration_delta,
     )
@@ -1363,10 +1800,13 @@ def export_pruned_ocv6_bundle(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
-        description="Compact Multi-Domain 8-Expert Evaluator + HY4-Flash Pruning Gate"
+        description="OpenCAST v0.7 Deep Multi-Domain 8-Expert Evaluator + HY4-Flash Zero-Regression Gate"
     )
     ap.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="Path to hy4-full-eval/data")
-    ap.add_argument("--per-domain", type=int, default=17, help="Prompts per domain (default: 17 -> ~102 total)")
+    ap.add_argument("--per-domain", type=int, default=17, help="Prompts per domain (e.g. 50 -> 300 total)")
+    ap.add_argument("--agentic-n", type=int, default=0, help="Optional long agentic turns from long_examples_1000.jsonl (e.g. 30)")
+    ap.add_argument("--stage-a-meta", type=Path, default=None, help="Optional stageA_meta.jsonl to filter ok agentic turns")
+    ap.add_argument("--long-examples", type=Path, default=None, help="Optional path to long_examples_1000.jsonl")
     ap.add_argument("--seed", type=int, default=42, help="Deterministic sampling seed")
     ap.add_argument("--domains", nargs="+", default=None, help="Subset of domains to evaluate")
     ap.add_argument("--arm", choices=["stock", "ocv6"], default="stock", help="Evaluation arm label")
@@ -1382,11 +1822,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--dry-run", action="store_true", help="Build benchmark and print domain counts without querying server")
     # Offline pruning gate mode
     ap.add_argument("--prune-only", action="store_true", help="Run HY4-Flash Pruning Gate offline on saved summaries")
+    ap.add_argument("--strict-v07", action="store_true", help="Enable strict v0.7 Zero-Regression Gate (require gain or >=10% token reduction + zero >1.5pp coding/control regression)")
     ap.add_argument("--stock-summary", type=Path, default=None)
     ap.add_argument("--steered-summary", type=Path, default=None)
     ap.add_argument("--in-bundle", type=Path, default=None)
     ap.add_argument("--out-bundle", type=Path, default=None)
-    ap.add_argument("--tolerance", type=float, default=0.02)
+    ap.add_argument("--tolerance", type=float, default=0.015)
     return ap
 
 
@@ -1405,6 +1846,7 @@ def main(argv: list[str] | None = None) -> int:
             stock_m,
             steered_m,
             tolerance=args.tolerance,
+            strict_v07=args.strict_v07,
         )
         if args.out_dir is not None:
             args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -1418,30 +1860,34 @@ def main(argv: list[str] | None = None) -> int:
         per_domain=args.per_domain,
         seed=args.seed,
         domains=args.domains,
+        agentic_n=args.agentic_n,
+        stage_a_meta_path=args.stage_a_meta,
+        long_examples_path=args.long_examples,
     )
     counts: dict[str, int] = {}
     for p in prompts:
         counts[p.domain] = counts.get(p.domain, 0) + 1
-    print(f"[MultiDomainEval] Built {len(prompts)} prompts (per_domain={args.per_domain}, seed={args.seed}): {counts}", flush=True)
+    print(
+        f"[MultiDomainEval] Built {len(prompts)} prompts (per_domain={args.per_domain}, agentic_n={args.agentic_n}, seed={args.seed}): {counts}",
+        flush=True,
+    )
 
     if args.dry_run:
         return 0
 
     base_url = args.base_url or f"http://127.0.0.1:{args.port}"
-    summary = asyncio.run(
-        run_eval_arm(
-            prompts,
-            base_url=base_url,
-            model=args.model,
-            arm=args.arm,
-            workers=args.workers,
-            temperature=args.temperature,
-            top_p=args.top_p,
-            max_tokens=args.max_tokens,
-            timeout_s=args.timeout,
-            data_dir=args.data_dir,
-            out_dir=args.out_dir,
-        )
+    summary = evaluate_arm(
+        prompts,
+        base_url=base_url,
+        model=args.model,
+        arm=args.arm,
+        workers=args.workers,
+        temperature=args.temperature,
+        top_p=args.top_p,
+        max_tokens=args.max_tokens,
+        timeout_s=args.timeout,
+        data_dir=args.data_dir,
+        out_dir=args.out_dir,
     )
     print(json.dumps(summary, indent=2))
     return 0

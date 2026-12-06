@@ -1,0 +1,94 @@
+{
+  "n_total": 72,
+  "macro_score": 0.4444,
+  "domains": {
+    "bfcl": {
+      "n": 12,
+      "target_experts": [
+        "code_rigor",
+        "anti_overthink"
+      ],
+      "score": 0.8333,
+      "mean_total_tok": 595,
+      "mean_think_tok": 531,
+      "errors": 0,
+      "accuracy": 0.8333,
+      "valid_json_rate": 1.0,
+      "fn_name_match_rate": 0.9167
+    },
+    "gpqa": {
+      "n": 12,
+      "target_experts": [
+        "step_by_step",
+        "anti_overthink"
+      ],
+      "score": 0.0,
+      "mean_total_tok": 2048,
+      "mean_think_tok": 2048,
+      "errors": 0,
+      "accuracy": 0.0
+    },
+    "ifeval": {
+      "n": 12,
+      "target_experts": [
+        "structured_format"
+      ],
+      "score": 0.3333,
+      "mean_total_tok": 1971.25,
+      "mean_think_tok": 1892.08,
+      "errors": 0,
+      "prompt_strict_acc": 0.3333,
+      "prompt_loose_acc": 0.3333,
+      "inst_strict_acc": 0.3333
+    },
+    "short_qa_control": {
+      "n": 12,
+      "target_experts": [
+        "concise_direct"
+      ],
+      "score": 1.0,
+      "mean_total_tok": 278.92,
+      "mean_think_tok": 273.33,
+      "errors": 0,
+      "accuracy": 1.0,
+      "mean_chars": 11.8,
+      "verbosity_blowup_rate": 0.0,
+      "degeneration_rate": 0.0
+    },
+    "simpleqa": {
+      "n": 12,
+      "target_experts": [
+        "factual_grounded"
+      ],
+      "score": 0.1667,
+      "mean_total_tok": 1466.08,
+      "mean_think_tok": 1452,
+      "errors": 0,
+      "accuracy": 0.1667,
+      "exact_match_rate": 0.0,
+      "abstain_rate": 0.3333,
+      "hallucination_rate": 0.5
+    },
+    "wildbench": {
+      "n": 12,
+      "target_experts": [
+        "anti_slop",
+        "creative_voice"
+      ],
+      "score": 0.3332,
+      "mean_total_tok": 2004.58,
+      "mean_think_tok": 1877,
+      "errors": 0,
+      "distinct_3": 0.3332,
+      "slop_rate": 0.0,
+      "anti_slop_score": 0.3332,
+      "mean_chars": 640.1,
+      "degeneration_rate": 0.0,
+      "cjk_leak_rate": 0.0
+    }
+  },
+  "arm": "ocv6",
+  "model": "target",
+  "base_url": "http://127.0.0.1:8097",
+  "elapsed_s": 182.77
+}

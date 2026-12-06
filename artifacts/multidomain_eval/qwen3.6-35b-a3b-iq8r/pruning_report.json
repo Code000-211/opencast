@@ -1,0 +1,121 @@
+{
+  "tolerance": 0.02,
+  "control_regressed": false,
+  "control_reasons": [],
+  "pruned_routes": [],
+  "kept_routes": [
+    1,
+    5,
+    6
+  ],
+  "all_answer_experts_off": false,
+  "decisions": [
+    {
+      "route_idx": 0,
+      "route_name": "anti_overthink",
+      "action": "already_off",
+      "reasons": []
+    },
+    {
+      "route_idx": 1,
+      "route_name": "code_rigor",
+      "target_domains": [
+        "bfcl"
+      ],
+      "orig_answer_expert": 1,
+      "new_answer_expert": 1,
+      "action": "kept",
+      "reasons": []
+    },
+    {
+      "route_idx": 2,
+      "route_name": "anti_slop",
+      "action": "already_off",
+      "reasons": []
+    },
+    {
+      "route_idx": 3,
+      "route_name": "concise_direct",
+      "action": "already_off",
+      "reasons": []
+    },
+    {
+      "route_idx": 4,
+      "route_name": "step_by_step",
+      "action": "already_off",
+      "reasons": []
+    },
+    {
+      "route_idx": 5,
+      "route_name": "factual_grounded",
+      "target_domains": [
+        "simpleqa"
+      ],
+      "orig_answer_expert": 5,
+      "new_answer_expert": 5,
+      "action": "kept",
+      "reasons": []
+    },
+    {
+      "route_idx": 6,
+      "route_name": "structured_format",
+      "target_domains": [
+        "ifeval"
+      ],
+      "orig_answer_expert": 6,
+      "new_answer_expert": 6,
+      "action": "kept",
+      "reasons": []
+    },
+    {
+      "route_idx": 7,
+      "route_name": "creative_voice",
+      "action": "already_off",
+      "reasons": []
+    }
+  ],
+  "in_bundle": "/home/code/opencast_work/multidomain_eval/v062_bundles/qwen3.6-35b-a3b-iq8r/qwen3.6-35b-a3b-iq8r_v062_routed.ocv6",
+  "out_bundle": "/home/code/opencast_work/multidomain_eval/results/qwen3.6-35b-a3b-iq8r/qwen3.6-35b-a3b-iq8r_v062_pruned.ocv6",
+  "pruned_route_map": [
+    [
+      -1,
+      0,
+      -1
+    ],
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      0,
+      -1
+    ],
+    [
+      -1,
+      0,
+      5
+    ],
+    [
+      -1,
+      0,
+      6
+    ],
+    [
+      -1,
+      -1,
+      -1
+    ]
+  ]
+}
